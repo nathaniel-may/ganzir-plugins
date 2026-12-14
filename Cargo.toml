@@ -45,4 +45,6 @@ http = "1"
 tokio = { version = "1.54", default-features = false }
 tracing = { version = "0.1.44", default-features = false }
 tracing-subscriber = { version = "0.3.23", default-features = false }
+clap = { version = "4", features = ["derive", "env"] }
+uuid = { version = "1", default-features = false, features = ["v4", "std"] }
 nix = { version = "0.30", default-features = false, features = ["signal", "term", "poll", "process"] }

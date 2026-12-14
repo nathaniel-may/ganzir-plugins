@@ -1,0 +1,38 @@
+[package]
+name = "plugins-live-check"
+description = "Maintainer-run checks of the GitHub plugins against a private scratch repository."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+base64 = "0.22"
+clap.workspace = true
+ganzir.workspace = true
+ganzir-config.workspace = true
+ganzir-github = { path = "../ganzir-github", features = ["serde"] }
+ganzir-github-app = { path = "../ganzir-github-app" }
+ganzir-github-pull-requests = { path = "../ganzir-github-pull-requests", features = ["serde"] }
+ganzir-github-push = { path = "../ganzir-github-push", features = ["serde"] }
+ganzir-github-push-tokio = { path = "../ganzir-github-push-tokio" }
+ganzir-github-tokio = { path = "../ganzir-github-tokio" }
+ganzir-http-client = { path = "../ganzir-http-client", features = ["serde"] }
+ganzir-http-client-tokio = { path = "../ganzir-http-client-tokio", features = ["reqwest"] }
+ganzir-macros.workspace = true
+ganzir-run.workspace = true
+ganzir-time = { workspace = true, features = ["serde"] }
+ganzir-time-tokio.workspace = true
+ganzir-tokio.workspace = true
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json"] }
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+tokio = { workspace = true, features = ["rt", "time"] }
+uuid.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dev-dependencies]
+ganzir-github-app = { path = "../ganzir-github-app", features = ["test-stub"] }
