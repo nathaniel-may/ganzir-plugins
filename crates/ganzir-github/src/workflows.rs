@@ -9,8 +9,8 @@
 pub enum WorkflowChanges {
     /// Goes ahead whether or not a workflow file changes.
     ///
-    /// The Request's token carries GitHub's permission to change workflow
-    /// files, so the App's installation must have been granted it.
+    /// The operation's permission set determines whether the installation
+    /// token needs Workflows write.
     Allow,
     /// Refuses when a file under `.github/workflows` changes.
     ///

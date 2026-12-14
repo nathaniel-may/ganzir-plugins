@@ -19,11 +19,6 @@ const MERGE: Permissions = permissions![
     (Permission::CONTENTS, Level::Write),
     (Permission::PULL_REQUESTS, Level::Read),
 ];
-const MERGE_WORKFLOWS: Permissions = permissions![
-    (Permission::CONTENTS, Level::Write),
-    (Permission::PULL_REQUESTS, Level::Read),
-    (Permission::WORKFLOWS, Level::Write),
-];
 
 /// A pull request that was merged.
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
@@ -93,7 +88,7 @@ pub enum MergeRefusal {
     /// GitHub lists at most 3000 files, so a workflow change can't be ruled
     /// out, and the Request refuses one.
     WorkflowChangesUnknown,
-    /// GitHub requires its permission to change workflow files for this merge.
+    /// GitHub reported a refusal related to the workflow permission.
     WorkflowsNotPermitted {
         /// GitHub's explanation after applying the application's hiding rule.
         reason: String,
@@ -108,11 +103,12 @@ pub enum MergeRefusal {
 /// has moved. It doesn't look at checks. Use [WaitForChecks](crate::WaitForChecks)
 /// first. GitHub applies the branch's own rules.
 ///
-/// With [WorkflowChanges::Refuse] it reads the changed files first, then the
-/// pull request once more. GitHub can't pin the base, so a base branch that
-/// is swapped for another after that last read goes unnoticed. The token is a
-/// second safeguard, because GitHub refuses to merge a workflow change
-/// without its permission.
+/// Both workflow choices ask for Contents write and Pull requests read, plus
+/// Metadata read. GitHub can merge workflow changes with those permissions.
+/// With [WorkflowChanges::Refuse], the plugin blocks workflow changes before
+/// sending the merge. It checks the changed files and reads the pull request
+/// again to verify the base. GitHub pins only the head, so a base change
+/// after the final read can escape the plugin's check.
 ///
 /// A method that only a classic branch protection forbids, or that a setting
 /// hidden from the token forbids, is refused by GitHub at the merge. No other
@@ -285,7 +281,7 @@ impl MergePullRequest {
 impl Operation for MergePullRequest {
     const REQUEST_NAME: &'static str = "github-merge-pull-request";
     const RESPONSE_NAME: &'static str = "github-pull-request-merged";
-    const PERMISSION_SETS: &'static [Permissions] = &[MERGE, MERGE_WORKFLOWS];
+    const PERMISSION_SETS: &'static [Permissions] = &[MERGE];
     type Mode = Write;
     type Output = MergedPullRequest;
     type Refusal = MergeRefusal;
@@ -296,10 +292,7 @@ impl Operation for MergePullRequest {
     }
 
     fn permissions(&self) -> Permissions {
-        match self.workflow_changes {
-            WorkflowChanges::Allow => MERGE_WORKFLOWS,
-            WorkflowChanges::Refuse => MERGE,
-        }
+        MERGE
     }
 
     fn start(&self) -> (Merging, Step<Self>) {

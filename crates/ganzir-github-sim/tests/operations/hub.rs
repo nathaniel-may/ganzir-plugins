@@ -2,13 +2,12 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use ganzir_github::{Level, Permission};
 use ganzir_github_sim::json_response;
 use ganzir_http_client::{Header, WireRequest};
 use ganzir_http_client_sim::{Network, Plan, Route, WireResponse};
 use serde_json::{Value, json};
 
-use crate::script::{API, SeenLogins, SimGithub};
+use crate::script::{API, SimGithub};
 
 /// The head every Request is pinned to.
 pub const HEAD: &str = "aaa";
@@ -86,8 +85,8 @@ pub struct Hub {
     pub update_after: Option<u64>,
     /// A refusal of the write for a reason outside the model.
     pub refusal: Option<(u16, &'static str)>,
-    /// When the write lands, the write, and whether its token may change workflows.
-    pub written: Rc<RefCell<Option<(u64, Write, bool)>>>,
+    /// The scheduled write and when it takes effect.
+    pub written: Rc<RefCell<Option<(u64, Write)>>>,
 }
 
 impl Hub {
@@ -148,38 +147,30 @@ impl Hub {
         let mut due = written.filter(|(at, ..)| *at <= now);
         let mut changes: Vec<_> = self.changes.iter().filter(|(at, _)| *at <= now).collect();
         changes.sort_by_key(|(at, _)| *at);
-        let mut land = |pull: &mut Pull, write: &Write, trusted| {
-            if self.judge(pull, write, trusted).is_ok() {
+        let mut land = |pull: &mut Pull, write: &Write| {
+            if self.judge(pull, write).is_ok() {
                 landed = true;
                 write.apply(pull);
             }
         };
         for (at, change) in changes {
-            if let Some((_, write, trusted)) = due.take_if(|(landing, ..)| *landing < *at) {
-                land(&mut pull, &write, trusted);
+            if let Some((_, write)) = due.take_if(|(landing, ..)| *landing < *at) {
+                land(&mut pull, &write);
             }
             change(&mut pull);
         }
-        if let Some((_, write, trusted)) = due {
-            land(&mut pull, &write, trusted);
+        if let Some((_, write)) = due {
+            land(&mut pull, &write);
         }
         (pull, landed)
     }
 
     /// Decides whether GitHub would do the write, or with what answer it refuses.
-    fn judge(&self, pull: &Pull, write: &Write, trusted: bool) -> Result<(), (u16, &'static str)> {
+    fn judge(&self, pull: &Pull, write: &Write) -> Result<(), (u16, &'static str)> {
         if let Some(refusal) = self.refusal {
             return Err(refusal);
         }
         let refuse = |status, message| Err((status, message));
-        let touches = |file: &Value| {
-            let inside = |name| {
-                file[name]
-                    .as_str()
-                    .is_some_and(|path| path.starts_with(".github/workflows/"))
-            };
-            inside("filename") || inside("previous_filename")
-        };
         let gone = !pull.open || pull.merged.is_some();
         match write {
             Write::Merge { .. } if gone => refuse(405, "Pull Request is not mergeable"),
@@ -187,9 +178,6 @@ impl Hub {
                 409,
                 "Head branch was modified. Review and try the merge again.",
             ),
-            Write::Merge { .. } if !trusted && pull.files.iter().any(touches) => {
-                refuse(403, WORKFLOW_REFUSAL)
-            }
             Write::Merge { .. } if pull.draft => refuse(405, "Pull Request is still a draft"),
             Write::Merge { .. } if pull.mergeable == Some(false) => {
                 refuse(405, "Pull Request is not mergeable")
@@ -224,17 +212,17 @@ impl Hub {
         }
     }
 
-    fn write(&self, write: Write, now: u64, trusted: bool) -> Plan {
+    fn write(&self, write: Write, now: u64) -> Plan {
         let delay = match (&write, self.reply) {
             (_, Reply::LostBefore) => return Plan::Lost { received: false },
             (_, Reply::LostAfter(delay)) => Some(delay),
             (Write::Update { .. }, _) => self.update_after,
             _ => Some(0),
         };
-        let judged = self.judge(&self.at(now).0, &write, trusted);
+        let judged = self.judge(&self.at(now).0, &write);
         let success = write.success();
         if let Some(delay) = delay {
-            *self.written.borrow_mut() = Some((now + delay, write.clone(), trusted));
+            *self.written.borrow_mut() = Some((now + delay, write.clone()));
         }
         match (self.reply, judged) {
             (Reply::LostAfter(_), _) => Plan::Lost { received: true },
@@ -255,9 +243,9 @@ impl Hub {
         }
     }
 
-    fn answer(&self, wire: &WireRequest, now: u64, trusted: bool) -> Plan {
+    fn answer(&self, wire: &WireRequest, now: u64) -> Plan {
         if wire.method() != "GET" {
-            return self.write(Write::read(wire), now, trusted);
+            return self.write(Write::read(wire), now);
         }
         let (pull, _) = self.at(now);
         let path = wire
@@ -282,12 +270,11 @@ impl Hub {
 
     /// Serves this model, with delays that depend on the seed.
     pub fn serve(&self, seed: u64) -> SimGithub {
-        SimGithub::modeled(|logins: SeenLogins| {
+        SimGithub::modeled(|_| {
             let network = Network::default();
             // More than any run here needs. A route serves one call.
             for index in 0..60u64 {
                 let hub = self.clone();
-                let logins = logins.clone();
                 let seen = Rc::new(RefCell::new(None));
                 let keep = seen.clone();
                 let mixed = (seed + 1).wrapping_mul(index + 7).wrapping_mul(0x9E37_79B9);
@@ -296,13 +283,7 @@ impl Hub {
                         move |wire| keep.borrow_mut().replace(wire.clone()).is_none(),
                         move |_, now| {
                             let wire = seen.borrow_mut().take().expect("the matched call");
-                            let trusted = logins.borrow().last().is_some_and(|login| {
-                                login
-                                    .permissions
-                                    .iter()
-                                    .any(|entry| entry == (Permission::WORKFLOWS, Level::Write))
-                            });
-                            hub.answer(&wire, now.0, trusted)
+                            hub.answer(&wire, now.0)
                         },
                     )
                     .after_ms(1 + (mixed >> 8) % LATENCY),

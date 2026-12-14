@@ -55,8 +55,8 @@
 //!
 //! List each installed operation's [`Operation::PERMISSION_SETS`], including
 //! custom operations. The App needs the highest level of each permission
-//! your application can select. Optional Workflows write, for example, is
-//! unnecessary if all your merges use [`WorkflowChanges::Refuse`].
+//! your application can select. An installation needs Workflows write only
+//! when a selected permission set includes it.
 //!
 //! # Examples
 //!

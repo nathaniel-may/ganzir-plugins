@@ -585,6 +585,7 @@ fn a_workflow_change_is_refused_before_anything_is_sent() {
             let hub = scene(Hub::new());
             let ran = run_on(merge(WorkflowChanges::Allow), &hub, seed, None);
             assert!(matches!(ran.answer, Some(WriteAnswer::Done(_))));
+            assert_eq!(ran.writes, 1, "the workflow change is sent once");
         }
     }
     let near = |pull: &mut Pull| {
@@ -973,11 +974,6 @@ fn each_request_asks_for_its_own_permissions_and_startup_lists_them_all() {
         (Permission::CONTENTS, Level::Write),
         (Permission::PULL_REQUESTS, Level::Read),
     ];
-    const MERGE_WORKFLOWS: Permissions = permissions![
-        (Permission::CONTENTS, Level::Write),
-        (Permission::PULL_REQUESTS, Level::Read),
-        (Permission::WORKFLOWS, Level::Write),
-    ];
     const BOTH: Permissions = permissions![
         (Permission::CONTENTS, Level::Write),
         (Permission::PULL_REQUESTS, Level::Write),
@@ -998,8 +994,11 @@ fn each_request_asks_for_its_own_permissions_and_startup_lists_them_all() {
         assert!(O::PERMISSION_SETS.iter().all(asked), "nothing is extra");
         O::PERMISSION_SETS
     }
+    let merge_sets = check(&[(merge(Refuse), MERGE), (merge(Allow), MERGE)]);
+    assert_eq!(merge_sets, &[MERGE]);
+
     let listed = [
-        check(&[(merge(Refuse), MERGE), (merge(Allow), MERGE_WORKFLOWS)]),
+        merge_sets,
         check(&[(enable(Refuse), BOTH), (enable(Allow), BOTH_WORKFLOWS)]),
         check(&[(update(), BOTH)]),
         check(&[(disable(), BOTH)]),
@@ -1015,7 +1014,7 @@ fn each_request_asks_for_its_own_permissions_and_startup_lists_them_all() {
     .concat();
     let workflows = permissions![(Permission::WORKFLOWS, Level::Write)];
     let count = listed.iter().filter(|set| set.covers(workflows)).count();
-    assert_eq!(count, 2, "only the Requests that allow workflow changes");
+    assert_eq!(count, 1, "only enabling auto-merge under Allow");
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]

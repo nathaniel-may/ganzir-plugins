@@ -2,6 +2,10 @@
 
 Read and change pull requests or push a branch from a git bundle. Your application decides who may request a change, which checks must pass, and whether a merge or push may touch workflow files.
 
+`MergePullRequest` uses Contents write, Pull requests read, and Metadata read
+for both workflow choices. The merge preparation check enforces the
+application's choice to refuse workflow changes.
+
 | Crate | What it holds | `no_std` |
 | --- | --- | --- |
 | `ganzir-github` | Typed operations, access handles, and the shared operation plugin. | Yes |

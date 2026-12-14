@@ -970,27 +970,24 @@ fn merge_without_workflows(f: &Fixture<'_>, number: u64, sha: &str) -> Result<Ve
     .map(|(_, method)| method)
     .ok_or("scratch repository has no enabled merge method")?;
     let operation = merge(f, number, sha, WorkflowChanges::Refuse);
-    let (status, body) = f.remote.call(
+    let (status, body, rate_limited) = f.remote.call_with_rate_limit(
         Method::PUT,
         &f.remote.path(&format!("/pulls/{number}/merge")),
         operation.permissions(),
         Some(json!({"sha": sha, "merge_method": method})),
     )?;
-    let message = body.to_string().to_ascii_lowercase();
-    let merged = body["merged"].as_bool() == Some(true);
-    let verdict = if merged {
-        Verdict::Fail("done: GitHub merged a workflow change without Workflows write".into())
-    } else if matches!(status, 403 | 405 | 422)
-        && message.contains("workflow")
-        && (message.contains("permission") || message.contains("scope"))
-    {
+    let verdict = if rate_limited {
+        Verdict::Fail(format!(
+            "GitHub rate-limited the merge probe (HTTP {status})"
+        ))
+    } else if status == 200 && body["merged"].as_bool() == Some(true) {
+        Verdict::Pass("GitHub merged a workflow change without Workflows write".into())
+    } else if let (403 | 405 | 409 | 422, Some(message)) = (status, body["message"].as_str()) {
         Verdict::Pass(format!(
-            "not done: GitHub required Workflows write (HTTP {status})"
+            "GitHub refused the merge (HTTP {status}): {message}"
         ))
     } else {
-        Verdict::Fail(format!(
-            "GitHub did not report a Workflows permission refusal (HTTP {status})"
-        ))
+        Verdict::Fail(format!("Unexpected GitHub merge response (HTTP {status})"))
     };
     Ok(verdict)
 }

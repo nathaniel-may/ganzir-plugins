@@ -55,6 +55,18 @@ impl Remote {
         permissions: Permissions,
         body: Option<Value>,
     ) -> Result<(u16, Value)> {
+        let (status, body, _) = self.call_with_rate_limit(method, path, permissions, body)?;
+        Ok((status, body))
+    }
+
+    /// Reports GitHub's rate limit separately from the endpoint's refusal.
+    pub(crate) fn call_with_rate_limit(
+        &self,
+        method: Method,
+        path: &str,
+        permissions: Permissions,
+        body: Option<Value>,
+    ) -> Result<(u16, Value, bool)> {
         let token = self
             .rt
             .block_on(self.tokens.token(&self.repo, permissions))
@@ -68,12 +80,13 @@ impl Remote {
             .status_token
             .as_deref()
             .ok_or_else(|| format!("{STATUS_TOKEN_VAR} is unset"))?;
-        self.send(
+        let (status, body, _) = self.send(
             Method::POST,
             &self.path(&format!("/statuses/{sha}")),
             token,
             Some(body),
-        )
+        )?;
+        Ok((status, body))
     }
 
     fn send(
@@ -82,7 +95,7 @@ impl Remote {
         path: &str,
         token: &str,
         body: Option<Value>,
-    ) -> Result<(u16, Value)> {
+    ) -> Result<(u16, Value, bool)> {
         self.rt.block_on(async {
             let mut request = self
                 .rest
@@ -97,12 +110,27 @@ impl Remote {
                 .await
                 .map_err(|_| "GitHub HTTP request failed")?;
             let status = response.status().as_u16();
+            let rate_limit_headers = status == 403
+                && (response
+                    .headers()
+                    .contains_key(reqwest::header::RETRY_AFTER)
+                    || response
+                        .headers()
+                        .get("x-ratelimit-remaining")
+                        .is_some_and(|value| value == "0"));
             let body = if status == 204 {
                 Value::Null
             } else {
                 response.json().await.unwrap_or(Value::Null)
             };
-            Ok((status, body))
+            let secondary_rate_limit = status == 403
+                && body["message"].as_str().is_some_and(|message| {
+                    message
+                        .to_ascii_lowercase()
+                        .contains("secondary rate limit")
+                });
+            let rate_limited = status == 429 || rate_limit_headers || secondary_rate_limit;
+            Ok((status, body, rate_limited))
         })
     }
 
