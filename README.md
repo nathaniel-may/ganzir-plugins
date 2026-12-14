@@ -1,5 +1,54 @@
 # ganzir-plugins
 
-A collection of plugins for [Ganzir](https://github.com/nathaniel-may/ganzir) applications.
+Plugins for [Ganzir](https://github.com/nathaniel-may/ganzir) applications. Each plugin is a family of crates: the plugin's logic, plus a Tokio adapter and a simulation where the family has them.
 
-Licensed under either of Apache License, Version 2.0 (`LICENSE-APACHE`) or MIT license (`LICENSE-MIT`), at your option.
+| Plugin | What it does for an application | README |
+| --- | --- | --- |
+| HTTP client | Lets the application call web services: any method, headers and body, through an HTTP client you choose. | [`ganzir-http-client`](crates/ganzir-http-client/README.md) |
+| GitHub | Reads and changes pull requests on GitHub and pushes branches from git bundles. | [`ganzir-github`](crates/ganzir-github/README.md) |
+| GitHub App tokens | Lets the application act on GitHub as a GitHub App, with a token for each operation that allows only what that operation needs. | [`ganzir-github-app`](crates/ganzir-github-app/README.md) |
+| Suspend | Coordinates a quiet period across the application's plugins. | [`ganzir-suspend`](crates/ganzir-suspend/README.md) |
+
+`ganzir-exec-file` is a helper for the plugins' Tokio adapters, not a plugin.
+
+## Getting started
+
+Depend on the crates you need through the repository's Git tag, for example:
+
+```toml
+[dependencies]
+ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+```
+
+`v0.1.0` builds on Ganzir `v0.4.0`. Depend on the Ganzir crates at that tag too:
+
+```toml
+ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+```
+
+## Design basis
+
+The [plugin design basis](docs/plugins/design-basis/README.md) holds the goals, principles and risk budget shared by every plugin.
+
+## License and maintenance
+
+**License.** Licensed under either of
+
+- Apache License, Version 2.0 (`LICENSE-APACHE` or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license (`LICENSE-MIT` or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+**Maintainer and reports.** ganzir-plugins is maintained by [@nathaniel-may](https://github.com/nathaniel-may).
+Report bugs and ask questions in [GitHub issues](https://github.com/nathaniel-may/ganzir-plugins/issues).
+Report a security problem, or anything that should not be public, privately through [GitHub's private vulnerability reporting](https://github.com/nathaniel-may/ganzir-plugins/security/advisories/new).
+
+**LLM authorship.** All of ganzir-plugins' code, tests and documentation were written by LLM coding agents at the direction of the maintainer.
+
+**Further reading.**
+
+- [Glossary](docs/plugins/design-basis/glossary.md)
+- [Design basis](docs/plugins/design-basis/README.md)
+- [Contributing](CONTRIBUTING.md)
+- API docs for a revision: run `cargo doc --open -p ganzir-http-client` (or any crate's name) in a checkout of its tag.
