@@ -36,7 +36,8 @@ cleans up at the end.
 | `token-app-metadata` | Fresh repository-scoped Metadata grant, also used by the App plugin's installation probe. |
 | `token-fixture-*` | Fresh grants for the setup commands that fetch git data and manage labels. |
 | `push` | `PushBundle` on a complete local bundle rooted in the default branch's tip. |
-| `open`, `read`, `list`, `list-files`, `list-commits` | `OpenPullRequest`, `ReadPullRequest`, `ListPullRequests`, `ListFiles`, `ListCommits`. |
+| `open` | `OpenPullRequest` with Pull requests write and Contents read. |
+| `read`, `list`, `list-files`, `list-commits` | `ReadPullRequest`, `ListPullRequests`, `ListFiles`, `ListCommits`. |
 | `edit`, `change-base`, `draft`, `ready` | `EditPullRequest` with a title and body, `ChangeBase`, `ConvertToDraft`, `MarkReady`. |
 | `comment`, `review-comment`, `approve`, `request-changes` | `Comment`, `SubmitCommentReview` with an inline comment, `ApprovePullRequest`, `RequestChanges`. Approve and request changes check the plugin's self-review refusal after reading the author from GitHub. |
 | `list-comments`, `list-reviews`, `list-review-comments` | `ListComments`, `ListReviews`, `ListReviewComments` with the comments created above. |
