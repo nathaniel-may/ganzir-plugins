@@ -40,7 +40,7 @@ evidence:
 
 ## Scope
 
-Covers `Response::redirect_request`, which builds the Request that follows a redirect. Whether to follow one is the application's choice, and the README says [what to watch for](../../../README.md#follow-a-redirect).
+Covers `Response::redirect_request`, which builds the Request that follows a redirect. Whether to follow one is the application's choice, and the [method documentation](../../../src/redirect.rs) covers how to vet a destination.
 
 ## Decision
 

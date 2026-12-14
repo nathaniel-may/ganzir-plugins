@@ -26,6 +26,9 @@ pub enum FreshMintError {
         reason: Hidden<String>,
     },
     /// GitHub returned an unsuccessful status.
+    ///
+    /// A 401 means GitHub rejected the App authentication. Check the App ID,
+    /// private key, and local clock.
     Http {
         /// The requested permissions and repositories.
         scope: Hidden<String>,

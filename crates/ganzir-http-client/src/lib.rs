@@ -23,6 +23,24 @@
 //! | Body unreadable | Use the known status and headers. |
 //! | Redirect | Inspect the target and use [Response::redirect_request] to build a new Request. |
 //!
+//! For a change with uncertain delivery, reuse the same idempotency key if the
+//! service supports one. A PUT to an application-chosen address can also be
+//! safe to repeat. Use an address that other writers leave alone so a late
+//! retry cannot overwrite newer data.
+//!
+//! Use [`ConnectionFailure`] to distinguish a configuration problem from a
+//! transient connection failure. For example, a certificate name mismatch can
+//! point the user to the configured address. A timeout can call for waiting
+//! before the next attempt.
+//!
+//! Set defaults with [`Settings`]. A Request's [`Request::with_timeout_ms`] or
+//! [`Request::with_max_body_bytes`] takes precedence. The body is buffered in
+//! memory. If a dispatched write must finish during Stopping, allow enough
+//! time for it in the driver's `stopping_deadline`. Use
+//! [`Request::with_mutation`] if the method gives the wrong classification.
+//!
+//! # Examples
+//!
 //! ```
 //! use ganzir_http_client::Request;
 //!

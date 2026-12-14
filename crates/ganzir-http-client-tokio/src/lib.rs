@@ -7,9 +7,40 @@
 //! during Stopping. Login completion happens in the adapter, before
 //! dispatch. If a client, login or redactor unwinds during an exchange,
 //! the adapter returns an answer based on whether dispatch began.
+//!
+//! # Configuring logins
+//!
+//! Use [`NoLogins`] and `Request<()>` for unauthenticated services. For several
+//! services, match the login variant in [`Logins::complete`] and check the
+//! destination before attaching each service's credentials. Fetch a token
+//! there if needed. That time counts toward the Request deadline. Use
+//! [`LoginError::Refused`] for a permanent refusal and
+//! [`LoginError::Unavailable`] for a temporary failure. The adapter
+//! reports either as `NeverSent::LoginFailed`. If a service token can expire
+//! early, return an [`OnRejected`] callback that invalidates the token on a
+//! 401. When sharing a cache, remove the entry only if it still holds that
+//! token so a late response leaves a refreshed entry alone.
+//!
+//! # Configuring clients
+//!
+//! The default Reqwest adapter takes a builder for certificates, proxies,
+//! pooling and DNS. Reqwest can use a proxy from the environment or, with its
+//! `system-proxy` feature, the system settings. Set a proxy explicitly or call
+//! `no_proxy` when the application needs a different policy. Add credentials in
+//! the login, since the builder's default headers apply to every destination.
+//!
+//! To use a custom transport, disable the default features and implement
+//! [`Client`]. Call [`Dispatch::begin`] as late as possible before sending.
+//! When it refuses, return without sending. Return
+//! [`Incoming::new`] when the response head is available so the caller can
+//! still learn the status if reading the body fails.
+//!
+//! # Examples
+//!
+//! The `tokio` Cargo example shows a complete application that issues a Request.
+//!
 #![forbid(unsafe_code)]
 #![deny(missing_docs, rustdoc::broken_intra_doc_links)]
-//! A complete application is available in the `tokio` example.
 
 use std::{
     collections::BTreeMap,

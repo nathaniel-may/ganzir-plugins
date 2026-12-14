@@ -1,31 +1,43 @@
-# Suspend
+# ganzir-suspend
 
-The suspend plugin coordinates a quiet period across an application's plugins. It runs as pure logic and uses the time plugin for progress and wake recovery. The simulation crate provides a time adapter that models host sleep.
+Bring your application to a quiet state before suspending it. Plugins can finish work they already started, and your application can show what it is waiting for. The same coordination supports resuming and recovery after the host sleeps.
 
-## Compose the application
+| Crate | What it holds | `no_std` |
+| --- | --- | --- |
+| `ganzir-suspend` | Suspend and resume coordination, progress, and recovery Messages. | Yes |
+| [`ganzir-suspend-sim`](../ganzir-suspend-sim/README.md) | Virtual time that models a sleeping host. | Yes |
 
-Add the time plugin and `ganzir_suspend::plugin(decisions)`. Include the Messages in `SuspendMessages` in the application's Message enum. Use `Decisions` for exceptions.
+## Getting started
+
+```toml
+[dependencies]
+ganzir-suspend = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+```
+
+Add this logic alongside the time plugin and include the `SuspendMessages` in your application’s Message enum.
 
 ```rust
 use ganzir_suspend::{Decisions, plugin};
 use ganzir_time::TimeLogic;
 
-let suspend = plugin(Decisions::default().keeps_running::<TimeLogic>());
-# let _ = suspend;
+fn main() {
+    let _suspend = plugin(Decisions::default().keeps_running::<TimeLogic>());
+}
 ```
 
-Preflight checks that each self-starting plugin handles `Suspended` or has a `keeps_running::<L>()` decision. An on-demand provider needs no entry. Registration order does not affect the check.
+## What you can rely on
 
-A `Suspended` handler stops starting work. If it needs more time to settle in-flight work, it opens a `SuspendHold { groups }` Request from that handler. The Request stays open as a session. Send `UpdateSuspendHold` with the original RequestId to replace its groups. Keep the ID private, cancel it when the work is quiet, and close any open hold on Stopping. A quiet handler opens no hold. Use `SuspendState` to defer new work from `Suspended` until the resume's `Recovered`.
+- [Which plugins participate](docs/design-basis/product/participants-from-the-roster.md)
+- [When suspend completes](docs/design-basis/product/suspend-waits-for-participants.md)
+- [What progress reports](docs/design-basis/product/status-reports-what-it-waits-for.md)
+- [When recovery runs](docs/design-basis/product/recovery-triggers-and-step.md)
 
-Cancel long-running Requests when suspend begins. For example, the plugin that sent a Request to a `WaitForChecks` provider cancels its own Request. The on-demand provider follows its cancellation protocol.
+## Test without the real service
 
-## Drive and observe a suspend
+Keep the suspend plugin and run the time plugin with `SleepingSimTime` from [`ganzir-suspend-sim`](../ganzir-suspend-sim/README.md). Schedule periods of host sleep in virtual time to exercise recovery.
 
-A timer, input handler, or other application logic can send `Suspend` and `Resume`. `SuspendDone::Started` means the Request started the suspend. `SuspendDone::AlreadySuspended` means it joined one. The suspend plugin sends `Suspended` with `Out::send_then`. Its confirmation follows every handler and the Messages they sent while handling the Fact. It answers once the confirmation has arrived and every hold has closed. A resume arriving while the suspend is settling waits its turn. Canceling detaches the caller and the transition continues.
+## Further reading
 
-`SuspendStatus` reports each phase. While suspending it includes the open holds' groups and sampled elapsed time. `SuspendOptions::with_settle_ms` sets when the status flags a slow suspend. The application can display the Fact or take action when a hold persists.
-
-## Recover
-
-A resume, a clock jump while running, or a `Recover` Request starts recovery. If the roster contains a `PrepareRecovery` handler, that plugin sends `RecoveryPrepared` when it finishes preparation. The suspend plugin then sends `Recovered`. Concurrent recoveries share a pending preparation and keep the first reason. A clock jump during a suspend defers recovery to the resume. See the [product decisions](docs/design-basis/product/) for the full contract.
+- Rustdoc with `cargo doc --open -p ganzir-suspend`.
+- [Design basis](docs/design-basis/).

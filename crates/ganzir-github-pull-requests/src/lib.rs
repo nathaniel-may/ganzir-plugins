@@ -76,6 +76,29 @@
 //! those of [ReadChecks] and the [time plugin](ganzir_time): [ChecksAwaited],
 //! [ChecksConcluded], [CheckReadsFailing] and [CheckReadsRecovered].
 //!
+//! To require a named check run from a particular GitHub App, configure the
+//! check rule with that App's numeric ID.
+//!
+//! ```rust
+//! use ganzir_github_pull_requests::{AllChecksPass, CheckPoster, RequiredCheck};
+//!
+//! let rule = AllChecksPass {
+//!     required: vec![RequiredCheck {
+//!         name: "company/ci".into(),
+//!         poster: Some(CheckPoster::App(12345)),
+//!     }],
+//!     ..AllChecksPass::default()
+//! };
+//! ```
+//!
+//! Look up the ID under [Get an app](https://docs.github.com/en/rest/apps/apps#get-an-app).
+//! For a commit status, use `CheckPoster::StatusAccount` and the `creator.id`
+//! from [List commit statuses](https://docs.github.com/en/rest/commits/statuses#list-commit-statuses-for-a-reference).
+//! If a bot posts the status, this is the bot account ID. For `ReadChecks` on
+//! its own, check [`Checks::incomplete`] before using the result as approval.
+//! A wait that reports a moved head needs a new read and a new wait if your
+//! application still intends to merge.
+//!
 //! # Examples
 //!
 //! ~~~

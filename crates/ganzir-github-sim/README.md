@@ -1,6 +1,3 @@
-# GitHub HTTP simulation
+# ganzir-github-sim
 
-Use the shared operation logic with simulated HTTP and time. The [operation tests](tests/operations/main.rs) show how to model a lost write and observe its outcome.
-
-See the [family README](../ganzir-github/README.md) for a complete merge application and
-the [design basis](../ganzir-github/docs/design-basis/README.md) for the shared contracts.
+Scripts GitHub HTTP responses for simulated applications. Part of the [`ganzir-github`](../ganzir-github/README.md) family.

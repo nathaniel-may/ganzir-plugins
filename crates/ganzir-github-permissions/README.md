@@ -1,6 +1,3 @@
-# GitHub repositories and permissions
+# ganzir-github-permissions
 
-Use `Repository` and `permissions!` to describe access for an operation, or import those types from `ganzir-github`. For installation tokens, see the [GitHub App guide](../ganzir-github-app/README.md).
-
-See the [family README](../ganzir-github/README.md) for a complete merge application and
-the [design basis](../ganzir-github/docs/design-basis/README.md) for the shared contracts.
+Defines repository identities and permission sets. Part of the [`ganzir-github`](../ganzir-github/README.md) and [`ganzir-github-app`](../ganzir-github-app/README.md) families.
