@@ -1,0 +1,106 @@
+//! Check the live command's token-only path against a loopback GitHub stub.
+
+use std::{
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpListener,
+    thread,
+    time::Duration,
+};
+
+use serde_json::{Value, json};
+
+use super::*;
+
+#[test]
+fn selected_token_check_runs_the_command_against_a_stub() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let api = format!("http://{}", listener.local_addr().unwrap());
+    let stub = thread::spawn(move || {
+        let grant = json!({
+            "token": "ghs_live_check_fixture",
+            "expires_at": "2099-01-01T00:00:00Z",
+            "permissions": {"metadata": "read"},
+            "repositories": [{"full_name": "octo/scratchpad"}],
+        });
+        let script = [
+            (
+                "GET /repos/octo/scratchpad/installation",
+                200,
+                json!({"id": 91, "account": {"login": "octo"}}),
+            ),
+            (
+                "POST /app/installations/91/access_tokens",
+                201,
+                grant.clone(),
+            ),
+            (
+                "GET /repos/octo/scratchpad",
+                200,
+                json!({"full_name": "octo/scratchpad", "private": true}),
+            ),
+            ("POST /app/installations/91/access_tokens", 201, grant),
+        ];
+        for (request, status, body) in script {
+            let (socket, _) = listener.accept().unwrap();
+            socket
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            let mut socket = BufReader::new(socket);
+            let mut line = String::new();
+            socket.read_line(&mut line).unwrap();
+            assert_eq!(line.trim_end(), format!("{request} HTTP/1.1"));
+            let mut length = 0;
+            let mut valid_auth = false;
+            loop {
+                line.clear();
+                assert_ne!(socket.read_line(&mut line).unwrap(), 0);
+                let header = line.trim_end().to_ascii_lowercase();
+                if header.is_empty() {
+                    break;
+                }
+                if let Some(value) = header.strip_prefix("content-length: ") {
+                    length = value.parse().unwrap();
+                }
+                if let Some(value) = header.strip_prefix("authorization: bearer ") {
+                    valid_auth = if request == "GET /repos/octo/scratchpad" {
+                        value == "ghs_live_check_fixture"
+                    } else {
+                        value.split('.').count() == 3
+                    };
+                }
+            }
+            assert!(valid_auth);
+            if request.starts_with("POST") {
+                let mut payload = vec![0; length];
+                socket.read_exact(&mut payload).unwrap();
+                let payload: Value = serde_json::from_slice(&payload).unwrap();
+                assert_eq!(
+                    payload,
+                    json!({"repositories": ["scratchpad"], "permissions": {"metadata": "read"}})
+                );
+            }
+            let body = body.to_string();
+            write!(socket.get_mut(), "HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+        }
+    });
+    let args = Args::try_parse_from([
+        "plugins-live-check",
+        "--app-id",
+        "123",
+        "--private-key",
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../ganzir-github-app/tests/fixtures/test-only-app-key.pem"
+        ),
+        "--repo",
+        "octo/scratchpad",
+        "--only",
+        "token-app-metadata",
+    ])
+    .unwrap();
+    let mut report = Report::default();
+    run(args, &mut report, &api).unwrap();
+    assert_eq!(report.counts, [1, 0, 0]);
+    assert_eq!(report.seen, BTreeSet::from(["token-app-metadata".into()]));
+    stub.join().unwrap();
+}
