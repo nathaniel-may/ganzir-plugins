@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::PullRequest;
-use crate::{WRITE_PULLS, encode, get_pull, page_path, read_json, repo_path, valid_repo};
+use crate::{OPEN_PULLS, encode, get_pull, page_path, read_json, repo_path, valid_repo};
 
 /// A precondition that prevented opening a pull request.
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
@@ -19,6 +19,9 @@ pub enum OpenRefusal {
 }
 
 /// Opens a pull request between two branches of the same repository.
+///
+/// Requires Pull requests write and Contents read. GitHub reads both branches
+/// when it creates the pull request.
 ///
 /// After a reported success, fetches the new pull request by number. If that
 /// read fails, a complete creation response still establishes the result.
@@ -90,7 +93,7 @@ pub struct Opening {
 impl Operation for OpenPullRequest {
     const REQUEST_NAME: &'static str = "github-open-pull-request";
     const RESPONSE_NAME: &'static str = "github-pull-request-opened";
-    const PERMISSION_SETS: &'static [Permissions] = &[WRITE_PULLS];
+    const PERMISSION_SETS: &'static [Permissions] = &[OPEN_PULLS];
     type Mode = Write;
     type Output = PullRequest;
     type Refusal = OpenRefusal;
@@ -101,7 +104,7 @@ impl Operation for OpenPullRequest {
     }
 
     fn permissions(&self) -> Permissions {
-        WRITE_PULLS
+        OPEN_PULLS
     }
 
     fn start(&self) -> (Opening, Step<Self>) {
@@ -235,5 +238,24 @@ impl OpenPullRequest {
         } else {
             Step::Absent
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ganzir_github::{Level, Permission, permissions};
+
+    use super::{OpenPullRequest, Operation};
+
+    #[test]
+    fn opening_declares_pull_requests_write_and_contents_read() {
+        // Without Contents read, GitHub returns 422 with "not all refs are readable".
+        assert_eq!(
+            OpenPullRequest::PERMISSION_SETS,
+            &[permissions![
+                (Permission::PULL_REQUESTS, Level::Write),
+                (Permission::CONTENTS, Level::Read),
+            ]]
+        );
     }
 }

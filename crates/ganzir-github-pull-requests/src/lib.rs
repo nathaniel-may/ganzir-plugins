@@ -19,7 +19,7 @@
 //! | [ListComments] | Lists conversation comments | Pull requests: read | Read |
 //! | [ReadChecks] | Reads checks on the head | Actions, Checks, Commit statuses, Contents and Pull requests: read | Read |
 //! | [ListReviewComments] | Lists comments on lines of code | Pull requests: read | Read |
-//! | [OpenPullRequest] | Opens a pull request | Pull requests: write | Write |
+//! | [OpenPullRequest] | Opens a pull request | Pull requests: write, Contents: read | Write |
 //! | [EditPullRequest] | Changes the title, the description or both | Pull requests: write | Write |
 //! | [ChangeBase] | Changes the branch it would merge into | Pull requests: write | Write |
 //! | [ClosePullRequest] | Closes without merging | Pull requests: write | Write |
@@ -273,6 +273,11 @@ pub use wait::{
 
 const READ_PULLS: Permissions = permissions![(Permission::PULL_REQUESTS, Level::Read)];
 const WRITE_PULLS: Permissions = permissions![(Permission::PULL_REQUESTS, Level::Write)];
+// GitHub reads both branches to open a pull request, which needs Contents.
+const OPEN_PULLS: Permissions = permissions![
+    (Permission::PULL_REQUESTS, Level::Write),
+    (Permission::CONTENTS, Level::Read),
+];
 const WRITE_PULLS_AND_CONTENTS: Permissions = permissions![
     (Permission::PULL_REQUESTS, Level::Write),
     (Permission::CONTENTS, Level::Write),

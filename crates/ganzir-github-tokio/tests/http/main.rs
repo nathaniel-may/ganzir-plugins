@@ -36,6 +36,10 @@ use tokio::net::TcpListener;
 const TOKEN: &str = "ghs_installation_token_for_test";
 const READ: Permissions = permissions![(Permission::PULL_REQUESTS, Level::Read)];
 const WRITE: Permissions = permissions![(Permission::PULL_REQUESTS, Level::Write)];
+const OPEN: Permissions = permissions![
+    (Permission::PULL_REQUESTS, Level::Write),
+    (Permission::CONTENTS, Level::Read),
+];
 const READY: Permissions = permissions![
     (Permission::PULL_REQUESTS, Level::Write),
     (Permission::CONTENTS, Level::Write),
@@ -434,7 +438,7 @@ fn write_operations_send_their_json_and_exact_permissions() {
     };
     let (answer, _, _) = execute::<_, OpenMessages>(
         open,
-        WRITE,
+        OPEN,
         vec![
             get(BASELINE_PULLS, json!([])),
             (
