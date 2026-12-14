@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a change to a ganzir-plugins plugin and keep it concise. Unnecessarily verbose issues may be closed without response.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this feature solve?
+    validations:
+      required: true
+  - type: textarea
+    id: current-approach
+    attributes:
+      label: Closest current approach
+      description: Show the closest you can get without this feature, or explain why it cannot be implemented at all by consumer code.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed shape
+      description: Describe the shape you would want, for example with an API sketch.
+    validations:
+      required: true

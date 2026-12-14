@@ -1,0 +1,14 @@
+name: Question
+description: Ask a question about ganzir-plugins and keep it concise. Unnecessarily verbose issues may be closed without response.
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What you have read or tried
