@@ -158,9 +158,13 @@ fn run(args: Args, report: &mut Report, api: &str) -> Result<()> {
     let selected = |name: &str| args.only.is_empty() || args.only.iter().any(|item| item == name);
     println!("Repository {} | GitHub App {}", args.repo, args.app_id);
     let rt = runtime()?;
+    // Every operation runs on a runtime of its own. A pooled connection would
+    // stay with the runtime that opened it, which nobody drives afterwards,
+    // so the next call on it would hang. Keep no idle connections.
     let builder = || {
         reqwest::Client::builder()
             .user_agent("plugins-live-check")
+            .pool_max_idle_per_host(0)
             .connect_timeout(CONNECT_TIMEOUT)
             .read_timeout(READ_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
