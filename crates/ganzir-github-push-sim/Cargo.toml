@@ -1,0 +1,26 @@
+[package]
+name = "ganzir-github-push-sim"
+description = "A simulated git server and adapter for pushing bundles on virtual time."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords = ["github", "git", "bundle", "ganzir"]
+categories = ["api-bindings", "simulation"]
+
+[dependencies]
+ganzir.workspace = true
+ganzir-ecosystem-sim.workspace = true
+ganzir-github = { path = "../ganzir-github" }
+ganzir-github-push = { path = "../ganzir-github-push" }
+
+[dev-dependencies]
+ganzir = { workspace = true, features = ["serde"] }
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+ganzir-test.workspace = true
+ganzir-github-push = { path = "../ganzir-github-push", features = ["serde"] }
+serde.workspace = true
+
+[lints]
+workspace = true

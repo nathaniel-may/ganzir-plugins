@@ -1,0 +1,14 @@
+[package]
+name = "ganzir-exec-file"
+description = "Write Unix executables that are ready to run at once, without the 'text file busy' race. A helper for the plugins' Tokio adapters, not a plugin."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tempfile = "3"
+
+# This effectful helper uses crate-local lints and forbids unsafe code.
+[lints.rust]
+unsafe_code = "forbid"

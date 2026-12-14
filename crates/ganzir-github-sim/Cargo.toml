@@ -1,0 +1,31 @@
+[package]
+name = "ganzir-github-sim"
+description = "Script GitHub HTTP responses on the Ganzir simulation timeline."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords = ["github", "ganzir"]
+categories = ["api-bindings"]
+
+[dependencies]
+ganzir-github = { path = "../ganzir-github" }
+ganzir-http-client = { path = "../ganzir-http-client" }
+ganzir-http-client-sim = { path = "../ganzir-http-client-sim" }
+serde_json.workspace = true
+
+[dev-dependencies]
+ganzir-github-pull-requests = { path = "../ganzir-github-pull-requests", features = ["serde"] }
+ganzir.workspace = true
+ganzir-ecosystem-sim.workspace = true
+ganzir-time = { workspace = true, features = ["serde"] }
+ganzir-time-sim.workspace = true
+ganzir-http-client = { path = "../ganzir-http-client", features = ["serde"] }
+serde.workspace = true
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+ganzir-test.workspace = true
+time = { version = "0.3.55", features = ["formatting"] }
+
+[lints.rust]
+unsafe_code = "forbid"

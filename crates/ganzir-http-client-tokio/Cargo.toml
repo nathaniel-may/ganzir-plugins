@@ -1,0 +1,48 @@
+[package]
+name = "ganzir-http-client-tokio"
+description = "Tokio HTTP adapter with application-defined clients and logins."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-http-client"]
+
+[features]
+default = ["reqwest"]
+reqwest = ["dep:http", "dep:hyper-util", "dep:reqwest", "dep:rustls", "dep:tower-service"]
+serde = ["ganzir-http-client/serde"]
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+ganzir.workspace = true
+ganzir-config.workspace = true
+ganzir-ecosystem-tokio.workspace = true
+http = { workspace = true, optional = true }
+ganzir-http-client = { path = "../ganzir-http-client" }
+hyper-util = { version = "0.1.21", default-features = false, features = ["client-legacy", "client-proxy", "http1", "tokio"], optional = true }
+tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }
+tracing.workspace = true
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["std"], optional = true }
+tower-service = { version = "0.3", optional = true }
+
+[dev-dependencies]
+ganzir-http-client-sim = { path = "../ganzir-http-client-sim" }
+ganzir-http-client-tokio = { path = ".", default-features = false, features = ["serde"] }
+ganzir-macros.workspace = true
+ganzir-run.workspace = true
+ganzir-sim.workspace = true
+log = "0.4"
+serde_json.workspace = true
+ganzir-tokio.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging"] }
+tracing-subscriber = { workspace = true, features = ["fmt"] }
+
+[lints]
+
+[[example]]
+name = "tokio"
+required-features = ["reqwest"]

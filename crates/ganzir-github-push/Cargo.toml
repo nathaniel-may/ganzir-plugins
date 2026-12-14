@@ -1,0 +1,21 @@
+[package]
+name = "ganzir-github-push"
+description = "Push one branch from a git bundle to GitHub, as a Ganzir Request."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords = ["github", "git", "bundle", "ganzir"]
+categories = ["api-bindings"]
+
+[features]
+serde = ["dep:serde", "ganzir/serde", "ganzir-github/serde"]
+
+[dependencies]
+ganzir.workspace = true
+ganzir-github = { path = "../ganzir-github" }
+ganzir-github-permissions.workspace = true
+serde = { workspace = true, optional = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "ganzir-github-permissions"
+description = "Repository identities and const permission sets for GitHub App installation tokens."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-github-app"]
+
+[dependencies]
+serde.workspace = true
+
+[lints]
+workspace = true

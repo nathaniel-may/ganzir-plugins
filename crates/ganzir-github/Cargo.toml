@@ -1,0 +1,30 @@
+[package]
+name = "ganzir-github"
+description = "Run typed GitHub operations as Ganzir Requests."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords = ["github", "ganzir"]
+categories = ["api-bindings"]
+
+[features]
+serde = ["dep:serde", "ganzir/serde"]
+
+[dependencies]
+ganzir.workspace = true
+ganzir-time.workspace = true
+ganzir-http-client = { path = "../ganzir-http-client" }
+time = { version = "0.3", default-features = false, features = ["parsing", "macros"] }
+ganzir-github-permissions.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+ganzir-http-client-sim = { path = "../ganzir-http-client-sim" }
+ganzir-time-sim.workspace = true
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+disallowed-methods = [
+    { path = "std::os::unix::fs::PermissionsExt::from_mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
+    { path = "std::os::unix::fs::PermissionsExt::set_mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
+    { path = "std::os::unix::fs::OpenOptionsExt::mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
+]

@@ -1,0 +1,29 @@
+[package]
+name = "ganzir-github-pull-requests"
+description = "Typed GitHub pull request operations for Ganzir."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords = ["github", "ganzir"]
+categories = ["api-bindings"]
+
+[features]
+serde = ["ganzir-github/serde", "ganzir/serde", "ganzir-time/serde"]
+
+[dependencies]
+ganzir.workspace = true
+ganzir-time.workspace = true
+ganzir-github = { path = "../ganzir-github" }
+ganzir-github-permissions.workspace = true
+serde.workspace = true
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+time = { version = "0.3.55", default-features = false, features = ["parsing"] }
+
+[dev-dependencies]
+# Runs the recording tests in a plain `cargo test --workspace`.
+ganzir-github-pull-requests = { path = ".", features = ["serde"] }
+ganzir-macros.workspace = true
+
+[lints]
+workspace = true

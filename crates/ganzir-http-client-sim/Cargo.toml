@@ -1,0 +1,27 @@
+[package]
+name = "ganzir-http-client-sim"
+description = "Deterministic scripted HTTP network for Ganzir applications."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-http-client"]
+
+[features]
+serde = ["ganzir-http-client/serde"]
+
+[dependencies]
+ganzir.workspace = true
+ganzir-ecosystem-sim.workspace = true
+ganzir-http-client = { path = "../ganzir-http-client" }
+
+[dev-dependencies]
+ganzir-http-client-sim = { path = ".", default-features = false, features = ["serde"] }
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+ganzir-test.workspace = true
+serde_json.workspace = true
+
+[lints]

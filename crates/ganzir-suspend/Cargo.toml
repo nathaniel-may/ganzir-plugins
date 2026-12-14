@@ -1,0 +1,22 @@
+[package]
+name = "ganzir-suspend"
+description = "Suspend coordination, wall-clock ticks, and recovery."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ganzir.workspace = true
+ganzir-macros.workspace = true
+ganzir-requests.workspace = true
+ganzir-time.workspace = true
+serde.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+ganzir-ecosystem-sim.workspace = true
+ganzir-test.workspace = true

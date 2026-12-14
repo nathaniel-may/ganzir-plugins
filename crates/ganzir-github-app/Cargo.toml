@@ -1,0 +1,40 @@
+[package]
+name = "ganzir-github-app"
+description = "Scoped GitHub App installation tokens with caching and local access limits."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+# `AppKey::for_tests`, `InstallationToken::for_tests`, and `StubTokens`, for other crates' tests.
+# Never enabled outside a `[dev-dependencies]` entry.
+test-stub = []
+
+[dependencies]
+ganzir-config.workspace = true
+ganzir-github-permissions.workspace = true
+ganzir-http-client = { path = "../ganzir-http-client" }
+ganzir-http-client-tokio = { path = "../ganzir-http-client-tokio", default-features = false }
+# With the crypto backend Reqwest's `rustls` feature uses, so there is only one.
+jsonwebtoken = { version = "10.4.0", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+serde = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+
+[dev-dependencies]
+# Itself, with the test doubles its own doc examples use.
+ganzir-github-app = { path = ".", features = ["test-stub"] }
+ganzir-http-client-tokio = { path = "../ganzir-http-client-tokio", features = ["reqwest"] }
+# A local TLS server, and what the TLS library writes through `log`.
+log = { version = "0.4", features = ["std"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "logging", "tls12"] }
+tokio = { workspace = true, features = ["sync", "rt", "macros", "time", "net", "io-util", "test-util"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["std", "fmt"] }
+
+# Effectful by design, so it does not opt in to the pure-logic lints
+# (AGENTS.md), but it never needs `unsafe`.
+[lints.rust]
+unsafe_code = "forbid"

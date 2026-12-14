@@ -1,0 +1,7 @@
+# The exact toolchain CI and local builds use. Bumping it is a change of its
+# own: a new Rust release must never turn CI red without a code change.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["thumbv7em-none-eabi", "aarch64-unknown-linux-musl"]
