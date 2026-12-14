@@ -37,7 +37,7 @@
 //! | [AddAssignees] | Assigns users | Pull requests: write | Write |
 //! | [RemoveAssignees] | Unassigns users | Pull requests: write | Write |
 //! | [UpdateBranch] | Merges the base into its branch | Pull requests: write, Contents: write | Write |
-//! | [MergePullRequest] | Merges it at a given head | Contents: write, Pull requests: read, and Workflows: write if allowed | Write |
+//! | [MergePullRequest] | Merges it at a given head | Contents: write, Pull requests: read | Write |
 //! | [EnableAutoMerge] | Has GitHub merge it once the rules allow | Pull requests: write, Contents: write, and Workflows: write if allowed | Write |
 //! | [DisableAutoMerge] | Calls that off | Pull requests: write, Contents: write | Write |
 //!
@@ -50,8 +50,8 @@
 //!
 //! A merge can't be taken back, so [MergePullRequest] is pinned to a head
 //! commit and makes the application choose about workflow files with
-//! [WorkflowChanges]. Only a Request that allows them asks for GitHub's
-//! permission to change them.
+//! [WorkflowChanges]. Both choices use the same permission set. The plugin
+//! enforces [WorkflowChanges::Refuse] during merge preparation.
 //!
 //! # Write outcomes
 //!

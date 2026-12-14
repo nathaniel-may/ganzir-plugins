@@ -54,7 +54,7 @@ Can startup list every set without constructing sample Requests, and does an und
 
 ## Cases
 
-- Pass — A merge that refuses workflow changes selects a set without Workflows write. Both that set and the opt-in set are visible at startup.
+- Pass — Both merge choices select the same set without Workflows write. Startup lists that single set for the operation.
 - Fail — A selection outside the declaration silently mints a token.
 
 ## Evidence

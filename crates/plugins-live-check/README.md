@@ -32,7 +32,7 @@ cleans up at the end.
 
 | Check names | Plugin operation or observation |
 | --- | --- |
-| `token-github-*` | Fresh installation token for each declared operation permission set. The workflow-sensitive operations have one line per workflow decision. |
+| `token-github-*` | Fresh installation token for each declared operation permission set. A workflow decision gets a separate line when it selects a distinct permission set. |
 | `token-app-metadata` | Fresh repository-scoped Metadata grant, also used by the App plugin's installation probe. |
 | `token-fixture-*` | Fresh grants for the setup commands that fetch git data and manage labels. |
 | `push` | `PushBundle` on a complete local bundle rooted in the default branch's tip. |
@@ -46,7 +46,7 @@ cleans up at the end.
 | `post-status-twice`, `read-checks`, `checks-without-contents`, `wait-for-checks` | Post the same status context twice with `LIVE_CHECK_STATUS_TOKEN` and count matches on the head. Run `ReadChecks` at its declared grant and compare it with the same HTTP steps without Contents. Run `WaitForChecks` on the pinned head. |
 | `close`, `reopen`, `enable-auto-merge`, `disable-auto-merge`, `merge` | `ClosePullRequest`, `ReopenPullRequest`, `EnableAutoMerge`, `DisableAutoMerge`, `MergePullRequest`. Auto-merge uses its own pull request and can return `SKIP` if disabled or the head is immediately mergeable. |
 | `push-workflow-refuse`, `push-workflow-no-permission`, `push-workflow-allow` | `PushBundle` must refuse a workflow change under `Refuse`. A direct Git push using Contents write probes GitHub's enforcement. `PushBundle` with `Allow` uses Workflows write. |
-| `merge-workflow-refuse`, `merge-workflow-no-permission`, `merge-workflow-allow` | `MergePullRequest` must refuse a workflow change under `Refuse`. A separate GitHub REST merge using the grant without Workflows write probes GitHub's enforcement. `MergePullRequest` with `Allow` uses Workflows write. |
+| `merge-workflow-refuse`, `merge-workflow-no-permission`, `merge-workflow-allow` | `MergePullRequest` must refuse a workflow change under `Refuse`. The direct REST merge without Workflows write reports `PASS` for a merge or a refusal and prints GitHub’s answer on refusal. `Allow` uses the same permission set as `Refuse`. |
 | `update-branch-with-workflow` | `UpdateBranch` brings a workflow change from the base and reports whether GitHub accepts it without Workflows write. |
 
 Every merge targets a disposable branch. Workflow files use only manual
