@@ -6,6 +6,7 @@
 //! receives HTTP 401. The `read_pull_request` example shows the complete
 //! Message list and runs a read against the configured API.
 
+#![doc = include_str!("merge.md")]
 #![forbid(unsafe_code)]
 #![deny(missing_docs, rustdoc::broken_intra_doc_links)]
 

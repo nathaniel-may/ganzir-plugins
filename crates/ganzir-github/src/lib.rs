@@ -43,6 +43,21 @@
 //! [Login] supplies a rule for GitHub credential formats. If you wrap [Login]
 //! in your own type, choose a rule for that type as shown below.
 //!
+//! # Handling write answers
+//!
+//! After [`WriteAnswer::Unknown`], read the remote state before sending the
+//! write again. For a merge, check whether it landed at the requested head.
+//! For a comment, inspect the conversation. An empty read can still mean
+//! the write is in flight. If the process dies during a write, do the read
+//! on restart. Consult the operation's retry contract before repeating it.
+//!
+//! # Checking permissions at startup
+//!
+//! List each installed operation's [`Operation::PERMISSION_SETS`], including
+//! custom operations. The App needs the highest level of each permission
+//! your application can select. Optional Workflows write, for example, is
+//! unnecessary if all your merges use [`WorkflowChanges::Refuse`].
+//!
 //! # Examples
 //!
 #![doc = include_str!("example.md")]

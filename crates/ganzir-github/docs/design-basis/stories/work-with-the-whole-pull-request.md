@@ -11,7 +11,7 @@ A release engineer builds branches on a separate machine and wants their release
 
 ## Scope
 
-Operations on the pull request itself. The operation table in the [pull request crate](../../../../ganzir-github-pull-requests/README.md) leads to the supported release surface. Bundle pushes serve the related case of supplying a branch.
+Operations on the pull request itself. The [pull request crate’s operation table](../../../../ganzir-github-pull-requests/src/lib.rs) lists the supported operations. Bundle pushes serve the related case of supplying a branch.
 
 ## Unsupported shapes
 

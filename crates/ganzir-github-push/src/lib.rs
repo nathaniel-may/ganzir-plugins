@@ -14,6 +14,19 @@
 //! [Request](ganzir_github::Request)\<[PushBundle]\>,
 //! [Response](ganzir_github::Response)\<[PushBundle]\> and [Progress].
 //!
+//! # Preparing a bundle
+//!
+//! Use `git bundle create fix.bundle fix` to include the branch's complete
+//! history. Give [`PushBundle`] an absolute path and full commit IDs. Use
+//! [`Expected::At`] with the remote commit to fast-forward, or
+//! [`Expected::Absent`] with a starting commit you trust and know is already
+//! present on the remote when creating a branch.
+//!
+//! After an uncertain write, read back the branch before deciding whether
+//! to repeat the Request with the same expectation. A restored old ref or
+//! a deleted branch can let a repeated push land again. A changed
+//! expectation is a new decision about the branch to update.
+//!
 //! # What is checked before anything is sent
 //!
 //! The bundle is copied, and the copy is unpacked in an empty repository of

@@ -125,6 +125,14 @@ impl<L: Login> Response<L> {
     /// [Go's net/http]: https://access.redhat.com/security/cve/cve-2024-45336
     /// [AWS's SigV4 guidance]: https://aws.amazon.com/blogs/developer/introducing-a-standalone-sigv4-signer-for-the-aws-sdk-for-net/
     ///
+    /// If a login adds a query key, rebuild the approved destination without
+    /// the echoed query before running that login again. Check the origin
+    /// before creating the new Request and copy the needed headers, purpose,
+    /// and limits. Copy only server query parameters that you recognize and
+    /// validate. If the service echoes a key in the path, follow only when you
+    /// can verify that the path is safe. For a write, check what the new method
+    /// means for the service before sending a follow-up.
+    ///
     /// # Examples
     ///
     /// ```

@@ -3,14 +3,36 @@
 //! [`plugin`] checks the roster during Preflight. Each [`Suspended`] handler
 //! stops starting work and opens a [`SuspendHold`] if it needs time to settle.
 //! [`SuspendStatus`] publishes progress until all holds close.
-//! The time plugin provides the clock for progress and wake recovery.
+//! The time plugin provides the clock for progress and recovery after the host sleeps.
+//!
+//! # Wiring participants
+//!
+//! Include the Messages in [`SuspendMessages`] in the application's Message
+//! enum. Preflight checks self-starting plugins for a [`Suspended`] handler
+//! or a [`Decisions::keeps_running`] entry. On-demand providers need no
+//! entry. Registration order can vary.
+//!
+//! Stop starting work in the [`Suspended`] handler. Open a [`SuspendHold`]
+//! only while work needs to settle. Keep its Request ID private, use it
+//! with [`UpdateSuspendHold`] to change the reported groups, and cancel
+//! the hold when quiet or on Stopping. Cancel any outstanding long-running
+//! Requests your plugin owns. For example, the caller of a check wait
+//! cancels its own Request and the provider handles the cancellation.
+//! Use [`messages::SuspendState`] to defer new work until [`Recovered`].
+//!
+//! Send [`Suspend`] or [`Resume`] from the application logic that controls
+//! the transition. A resume requested during settlement waits its turn.
+//! Use [`SuspendStatus`] to report open groups and elapsed time. A
+//! [`SuspendOptions::with_settle_ms`] override controls when the status
+//! flags a slow suspend.
 //!
 //! # Examples
 //!
 //! ```
 //! use ganzir_suspend::{Decisions, plugin};
+//! use ganzir_time::TimeLogic;
 //!
-//! let suspend = plugin(Decisions::default());
+//! let suspend = plugin(Decisions::default().keeps_running::<TimeLogic>());
 //! # let _ = suspend;
 //! ```
 

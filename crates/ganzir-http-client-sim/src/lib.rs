@@ -4,6 +4,16 @@
 //! attempts, server receipts and the time at which a server action lands.
 //! Login completion and answer recording share the same rules as a live adapter.
 //!
+//! A [`Route`] answers one exchange. Set its delays to model a slow head,
+//! slow body, or delayed effect. Use [`Plan::ConnectionFailed`] to simulate a
+//! failure before sending. Check [`Network::attempts`] for what went out
+//! and [`Network::received`] for what reached a destination.
+//!
+//! If your login source attaches credentials on Tokio, extract the request
+//! edits into a function and call it from both implementations. The simulated
+//! [`Logins`] receives the same login request with an in-memory test
+//! credential and completes synchronously.
+//!
 #![doc = include_str!("example.md")]
 #![forbid(unsafe_code)]
 #![deny(missing_docs, rustdoc::broken_intra_doc_links)]
