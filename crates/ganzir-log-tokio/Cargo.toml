@@ -3,15 +3,8 @@ name = "ganzir-log-tokio"
 description = "The Ganzir log tracing layer and Tokio stdout and file sinks."
 edition.workspace = true
 version.workspace = true
-rust-version.workspace = true
-publish = true
+publish.workspace = true
 license.workspace = true
-repository.workspace = true
-documentation = "https://docs.rs/ganzir-log-tokio"
-readme.workspace = true
-keywords = ["logging", "tracing", "replay"]
-categories = ["asynchronous"]
-include.workspace = true
 
 [dependencies]
 ganzir-log.workspace = true
@@ -20,14 +13,14 @@ ganzir.workspace = true
 tracing-core = { version = "0.1", default-features = false, features = ["std"] }
 ganzir-run.workspace = true
 tracing = { workspace = true, features = ["std"] }
-tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
+tracing-subscriber = { workspace = true, features = ["registry"] }
 
 [dev-dependencies]
-ganzir-config = { path = "../ganzir-config" }
-ganzir-macros = { path = "../ganzir-macros" }
-ganzir-tokio = { path = "../ganzir-tokio" }
+ganzir-config.workspace = true
+ganzir-macros.workspace = true
+ganzir-tokio.workspace = true
 serde.workspace = true
-serde_json = "1"
+serde_json.workspace = true
 tempfile = "3"
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 

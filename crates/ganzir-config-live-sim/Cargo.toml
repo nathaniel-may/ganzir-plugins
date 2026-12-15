@@ -3,15 +3,8 @@ name = "ganzir-config-live-sim"
 description = "Simulation Adapter for scripted Ganzir config file revisions."
 edition.workspace = true
 version.workspace = true
-rust-version.workspace = true
-publish = true
+publish.workspace = true
 license.workspace = true
-repository.workspace = true
-documentation = "https://docs.rs/ganzir-config-live-sim"
-readme.workspace = true
-keywords = ["configuration", "reload", "simulation", "plugin"]
-categories = ["config", "simulation"]
-include.workspace = true
 
 [dependencies]
 ganzir.workspace = true
@@ -23,6 +16,6 @@ ganzir-config-live.workspace = true
 unsafe_code = "forbid"
 
 [dev-dependencies]
-ganzir-macros = { path = "../ganzir-macros" }
-ganzir-sim = { path = "../ganzir-sim" }
-ganzir-test = { path = "../ganzir-test" }
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+ganzir-test.workspace = true

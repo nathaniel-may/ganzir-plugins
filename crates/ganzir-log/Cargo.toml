@@ -3,15 +3,8 @@ name = "ganzir-log"
 description = "The Ganzir log Witness, deterministic renderer, and live level plugin."
 edition.workspace = true
 version.workspace = true
-rust-version.workspace = true
-publish = true
+publish.workspace = true
 license.workspace = true
-repository.workspace = true
-documentation = "https://docs.rs/ganzir-log"
-readme.workspace = true
-keywords = ["logging", "tracing", "replay"]
-categories = ["development-tools::debugging", "no-std"]
-include.workspace = true
 
 [package.metadata.design-basis]
 uses = ["ganzir-config"]
@@ -28,27 +21,27 @@ serde.workspace = true
 sha2 = { version = "0.11", default-features = false }
 
 [dev-dependencies]
-ganzir-config-live-tokio = { path = "../ganzir-config-live-tokio" }
-ganzir-config-live-sim = { path = "../ganzir-config-live-sim" }
-ganzir-sim = { path = "../ganzir-sim" }
-ganzir-signal-sim = { path = "../ganzir-signal-sim" }
-serde_json = "1"
+ganzir-config-live-tokio.workspace = true
+ganzir-config-live-sim.workspace = true
+ganzir-sim.workspace = true
+ganzir-signal-sim.workspace = true
+serde_json.workspace = true
 tracing = { workspace = true, features = ["std"] }
-ganzir-log-sim = { path = "../ganzir-log-sim" }
-ganzir-test = { path = "../ganzir-test" }
-ganzir-config = { path = "../ganzir-config" }
-ganzir-ecosystem-tokio = { path = "../ganzir-ecosystem-tokio" }
-ganzir-log-tokio = { path = "../ganzir-log-tokio" }
-ganzir-run = { path = "../ganzir-run", features = ["random"] }
-ganzir-tokio = { path = "../ganzir-tokio" }
-ganzir-signal = { path = "../ganzir-signal", features = ["serde"] }
-ganzir-signal-tokio = { path = "../ganzir-signal-tokio" }
+ganzir-log-sim.workspace = true
+ganzir-test.workspace = true
+ganzir-config.workspace = true
+ganzir-ecosystem-tokio.workspace = true
+ganzir-log-tokio.workspace = true
+ganzir-run = { workspace = true, features = ["random"] }
+ganzir-tokio.workspace = true
+ganzir-signal = { workspace = true, features = ["serde"] }
+ganzir-signal-tokio.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 # The snapshot tests render the time plugin's own Messages and Commands,
 # with real `Reply`s minted through `Outside`.
-ganzir-ecosystem-sim = { path = "../ganzir-ecosystem-sim" }
-ganzir-time = { path = "../ganzir-time", features = ["serde"] }
-ganzir-time-sim = { path = "../ganzir-time-sim" }
+ganzir-ecosystem-sim.workspace = true
+ganzir-time = { workspace = true, features = ["serde"] }
+ganzir-time-sim.workspace = true
 proptest = "1.12.0"
 # `tests/cost.rs` counts allocations per rendered line.
 stats_alloc = "0.1.10"

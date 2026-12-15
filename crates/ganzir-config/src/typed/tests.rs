@@ -240,6 +240,29 @@ fn an_invalid_array_or_table_is_located_at_its_key() {
     }
 }
 
+/// Display and Debug of the error name the key and leave the value out. A
+/// wrong scalar is different: the error quotes it on purpose, which
+/// `startup_error_reports_the_rejected_ordinary_value_and_expected_type`
+/// covers.
+#[test]
+fn an_array_or_table_where_text_belongs_is_not_quoted_in_the_error() {
+    for value in ["['ghp_value']", "{ x = 'ghp_value' }"] {
+        let text = format!("[r]\nrepository = 'octo/r'\nlevel = {value}\n");
+        let err = load(plugin_as::<Required>("r"), Some(&text)).unwrap_err();
+        match &err {
+            LoadError::Invalid { section, path, .. } => {
+                assert_eq!((section.as_str(), path), ("r", &vec!["level".to_owned()]));
+            }
+            other => panic!("{value}: {other:?}"),
+        }
+        assert!(!err.to_string().contains("ghp_value"), "{value}: {err}");
+        assert!(
+            !format!("{err:?}").contains("ghp_value"),
+            "{value}: {err:?}"
+        );
+    }
+}
+
 #[test]
 fn no_file_gives_every_default() {
     let snapshot = load((plugin::<Github>(),), None).unwrap();
