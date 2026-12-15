@@ -53,6 +53,10 @@ pub struct Derived<T> {
 
 impl<T> Derived<T> {
     /// Stores `command` for later resolution without executing it.
+    ///
+    /// # Panics
+    ///
+    /// Propagates a panic from converting `command` into a [`String`].
     pub fn new(command: impl Into<String>) -> Self {
         Self {
             command: command.into(),

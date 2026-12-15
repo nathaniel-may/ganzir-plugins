@@ -52,8 +52,13 @@ pub const SETTLE: Duration = Duration::from_millis(100);
 /// On the first [`ConfigCommand::Watch`], registers a watch on the
 /// parent directory so it can observe file replacement as well as writes.
 /// It reloads once to pick up changes since startup and again after each
-/// burst of relevant events settles for [`SETTLE`]. A failed reload
-/// reports a typed [`FileOutcome`]. If watch registration or reload thread
+/// burst of relevant events settles for [`SETTLE`]. A reload that
+/// rejects the file reports a typed [`FileOutcome`].
+///
+/// A panic in the application's code during a reload, such as a field's
+/// deserializer or a live update's constructor, ends the reload thread
+/// with no Outcome. Later edits are then ignored, and the values last
+/// accepted stay in effect. If watch registration or reload thread
 /// startup fails, the Adapter warns and the application keeps its startup
 /// values. Restart the application to try again. [`ConfigCommand::Unwatch`]
 /// stops watching.
@@ -84,6 +89,10 @@ impl<R: Routes> FileWatcher<R> {
     /// let _watcher = FileWatcher::new(path, file);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
+    ///
+    /// # Panics
+    ///
+    /// Propagates a panic from converting `path` into a [`PathBuf`].
     pub fn new(path: impl Into<PathBuf>, file: BoundFile<Tokio, R>) -> Self {
         Self {
             directory: DirectoryWatch::new(path.into()),

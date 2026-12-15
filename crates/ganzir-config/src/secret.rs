@@ -72,7 +72,7 @@ impl Wipe for Box<str> {
 /// assert_eq!(token.expose_secret(), "ghp_fake");
 /// assert_eq!(format!("{token:?}"), "Secret(<redacted>)");
 /// ```
-// design-basis:plugins-are-trusted
+// design-basis:code-in-the-process-is-trusted
 pub struct Secret<T: Wipe> {
     value: T,
     /// The command that printed it, when it was resolved from a reference.

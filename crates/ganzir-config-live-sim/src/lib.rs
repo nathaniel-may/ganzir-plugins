@@ -95,6 +95,10 @@ impl<R: Routes> SimFile<R> {
     /// let _adapter = SimFile::new(file, [(VirtualTime(2_000), None)]);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
+    ///
+    /// # Panics
+    ///
+    /// Propagates a panic from iterating over `edits`.
     pub fn new(
         file: BoundFile<Sim, R>,
         edits: impl IntoIterator<Item = (VirtualTime, Option<String>)>,

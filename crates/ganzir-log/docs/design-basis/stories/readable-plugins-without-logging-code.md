@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [downstream-control, actionable-failures]
+parents: [where-the-answer-is-known, mechanism-not-policy]
 related: []
 evidence: []
 ---

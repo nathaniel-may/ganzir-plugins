@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [downstream-control, deployment-agnostic]
+parents: [mechanism-not-policy, useful-across-domains]
 related: []
 evidence: []
 ---

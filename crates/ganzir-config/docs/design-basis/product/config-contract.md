@@ -1,7 +1,7 @@
 ---
 kind: product
 parents: [ganzir-config/configure-without-rebuilding, ganzir-config/give-a-plugin-settings, ganzir-config/see-a-past-runs-config]
-related: [record-and-replay, ganzir-config/config-file, ganzir-config/live-config-contract]
+related: [ganzir-config/config-file, ganzir-config/live-config-contract]
 evidence:
   - claim: loaded-defaults
     tier: test
@@ -21,7 +21,7 @@ Covers bootstrap config staging with the `ganzir-config` loader.
 
 ## Decision
 
-The application loads bootstrap config before Building and gives each plugin its typed startup config and initial live values through its constructor. The loader builds complete `DriverSettings` from Ecosystem defaults and supplied overrides. The application passes the effective bootstrap config to the runtime for its Witness. Load errors surface before the instance runs.
+The application loads bootstrap config before Building and gives each plugin its typed startup config and initial live values through its constructor. The loader builds complete `DriverSettings` from Ecosystem defaults and supplied overrides. The application passes the effective bootstrap config to the runtime for its Witness to [record](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/stories/record-and-replay.md). Load errors surface before the instance runs.
 
 ## Not promised
 

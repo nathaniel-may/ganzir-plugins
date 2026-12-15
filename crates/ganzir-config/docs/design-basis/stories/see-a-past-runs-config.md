@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [expressible-and-replayable]
+parents: [trustworthy-for-people]
 related: []
 evidence: []
 ---

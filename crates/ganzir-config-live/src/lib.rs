@@ -51,7 +51,8 @@
 //! the plugin's live values must implement
 //! `serde::Serialize`. For [`FileOutcome`], the update enum implements it.
 
-// design-basis:ganzir-config/live-config-contract, design-basis:admission
+// design-basis:ganzir-config/live-config-contract
+// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#admission
 #![no_std]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -214,7 +215,7 @@ pub struct TakesEffectOnRestart {
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct ConfigRejected {
     /// The typed reason, with structural locations where available.
-    // design-basis:plugins-are-trusted
+    // design-basis:code-in-the-process-is-trusted
     pub reason: RejectReason,
 }
 

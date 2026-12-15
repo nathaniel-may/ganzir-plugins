@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [downstream-control, actionable-failures]
+parents: [trustworthy-for-people, mistakes-surface-early]
 related: []
 evidence: []
 ---

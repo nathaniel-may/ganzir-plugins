@@ -69,7 +69,12 @@ impl<P: SectionSchema, U> Debug for Section<P, U> {
 /// let registration = section::<Worker, _>("worker", |name, settings| (name, settings));
 /// assert_eq!(registration.name(), "worker");
 /// ```
-// design-basis:plugin-names
+///
+/// # Panics
+///
+/// Propagates a panic from converting `name` into a [`String`]. A panic
+/// in `update` surfaces from [`BoundFile::reload`].
+// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
 pub fn section<P, U>(name: impl Into<String>, update: fn(String, P::Live) -> U) -> Section<P, U>
 where
     P: SectionSchema,
@@ -166,6 +171,10 @@ impl<P, U> Debug for RestartOnly<P, U> {
 /// }
 /// let _ = restart_only::<Server, ()>("server");
 /// ```
+///
+/// # Panics
+///
+/// Propagates a panic from converting `name` into a [`String`].
 pub fn restart_only<P, U>(name: impl Into<String>) -> RestartOnly<P, U>
 where
     P: SectionSchema<Live = NoLive>,

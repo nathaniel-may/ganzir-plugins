@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [downstream-control]
+parents: [mechanism-not-policy]
 related: []
 evidence: []
 ---

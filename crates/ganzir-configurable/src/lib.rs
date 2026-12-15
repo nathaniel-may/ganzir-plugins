@@ -87,7 +87,7 @@ pub use time_limit::{InvalidTimeLimit, TimeLimit};
 /// let startup: <Server as Configurable>::Config = Startup { port: 8080 };
 /// assert_eq!(startup.port, 8080);
 /// ```
-// design-basis:plugin-names
+// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
 pub trait Configurable {
     /// The plugin's typed config, read from its section.
     ///

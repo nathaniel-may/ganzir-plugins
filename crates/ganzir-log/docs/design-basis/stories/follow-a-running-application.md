@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [actionable-failures]
+parents: [trustworthy-for-people]
 related: []
 evidence: []
 ---

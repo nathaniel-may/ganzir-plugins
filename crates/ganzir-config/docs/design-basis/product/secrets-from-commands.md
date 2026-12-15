@@ -1,7 +1,7 @@
 ---
 kind: product
 parents: [ganzir-config/use-a-service-that-needs-a-secret, ganzir-config/see-a-past-runs-config]
-related: [ganzir-config/config-file, ganzir-config/live-config-contract]
+related: [ganzir-config/config-file, ganzir-config/live-config-contract, a-secret-gets-out]
 evidence:
   - claim: redacted-value
     tier: test

@@ -17,6 +17,8 @@ ganzir-config = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0
 tokio = { version = "1", features = ["rt", "net", "time"] }
 ```
 
+From `v0.5.0`, `ganzir-config` comes from `ganzir-plugins` at the same tag as the other plugins.
+
 Register an App with Issues read access and install it on your repository. Replace the App ID and repository below with yours and provide the private key at `app.pem`.
 
 ```rust,no_run

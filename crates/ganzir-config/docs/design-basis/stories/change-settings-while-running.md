@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [downstream-control, actionable-failures]
+parents: [mechanism-not-policy, trustworthy-for-people]
 related: []
 evidence: []
 ---

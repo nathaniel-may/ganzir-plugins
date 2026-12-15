@@ -7,11 +7,11 @@ Plugins for [Ganzir](https://github.com/nathaniel-may/ganzir) applications. Each
 Before a design decision or a docs change, read and use the design basis to judge the change, and use the terms in its glossary.
 
 - Shared by every plugin: [`docs/plugins/design-basis/`](docs/plugins/design-basis/README.md), with the [glossary](docs/plugins/design-basis/glossary.md) and the [exceptions ledger](docs/plugins/design-basis/exceptions.md).
-- Each family's own: `crates/<family>/docs/design-basis/`, for `ganzir-github`, `ganzir-github-app`, `ganzir-http-client` and `ganzir-suspend`.
+- Each family's own: `crates/<family>/docs/design-basis/`, for `ganzir-config`, `ganzir-github`, `ganzir-github-app`, `ganzir-http-client`, `ganzir-log` and `ganzir-suspend`.
 
 ## Writing a plugin
 
-These rules keep a published plugin composable: applications combine it with plugins you have never seen and replace plugins you might expect. Links go to Ganzir's design basis at the tag this workspace pins; move the link block below when the tag moves. Ganzir's [glossary][ganzir-glossary] defines the terms. Where another section sets a stricter rule for this repository's own crates, follow that one.
+These rules keep a published plugin composable: applications combine it with plugins you have never seen and replace plugins you might expect. Links into Ganzir go to its design basis at the tag this workspace pins; move them in the link block below when the tag moves. Ganzir's [glossary][ganzir-glossary] defines the terms. Where another section sets a stricter rule for this repository's own crates, follow that one.
 
 ### Depending on other plugins
 
@@ -63,9 +63,9 @@ These rules keep a published plugin composable: applications combine it with plu
 [order-independence]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#order-independence
 [message-enum]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/architecture/message-enum-written-out.md
 [plugin-names]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
-[config-file]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/crates/ganzir-config/docs/design-basis/product/config-file.md
-[live-config]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/crates/ganzir-config/docs/design-basis/product/live-config-contract.md
-[secrets-from-commands]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/crates/ganzir-config/docs/design-basis/product/secrets-from-commands.md
+[config-file]: crates/ganzir-config/docs/design-basis/product/config-file.md
+[live-config]: crates/ganzir-config/docs/design-basis/product/live-config-contract.md
+[secrets-from-commands]: crates/ganzir-config/docs/design-basis/product/secrets-from-commands.md
 [instance-id]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/instance-id.md
 [pure-logic]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#pure-logic
 [plugin-preflight]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-preflight.md
@@ -91,7 +91,9 @@ Run before opening a PR, from the repository root:
 - `cargo fmt --all --check`
 - `cargo clippy --workspace --all-targets -- -D warnings`
 - `cargo test --workspace`
+- `cargo test -p ganzir-config-live -p ganzir-configurable --features serde` (these crates' `serde` features are off by default, so their tests run here)
 - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` (a broken intra-doc link fails the build)
-- `cargo build --target thumbv7em-none-eabi -p ganzir-github -p ganzir-github-permissions -p ganzir-github-pull-requests -p ganzir-github-push -p ganzir-github-push-sim -p ganzir-http-client -p ganzir-suspend -p ganzir-suspend-sim` (proves these crates are `no_std`)
+- `cargo build --target thumbv7em-none-eabi -p ganzir-github -p ganzir-github-permissions -p ganzir-github-pull-requests -p ganzir-github-push -p ganzir-github-push-sim -p ganzir-http-client -p ganzir-suspend -p ganzir-suspend-sim -p ganzir-configurable -p ganzir-config-live` (proves these crates are `no_std`)
+- `cargo build --target thumbv7em-none-eabi -p ganzir-configurable -p ganzir-config-live -p ganzir-log --features serde` (the config crates stay `no_std` with their `serde` features on; `ganzir-log` always turns `serde` on, so it builds here)
 
 CI (`.github/workflows/ci.yml`) runs the same commands on every pull request and every push to `main`. A change to this list changes `ci.yml` in the same PR.

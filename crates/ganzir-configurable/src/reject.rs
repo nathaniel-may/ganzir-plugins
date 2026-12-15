@@ -122,7 +122,7 @@ impl Serialize for FieldPath {
 /// let reason = RejectReason::Parse { line: Some(3), column: Some(5) };
 /// assert!(matches!(reason, RejectReason::Parse { line: Some(3), .. }));
 /// ```
-// design-basis:plugins-are-trusted
+// design-basis:code-in-the-process-is-trusted
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
 pub enum RejectReason {

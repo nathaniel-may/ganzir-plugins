@@ -121,7 +121,8 @@ impl RunWitness<Msg> for Seen {
     fn run_started(&mut self, _: &RunStart<'_>) {}
 }
 impl Witness<Msg> for Seen {
-    // Tokio runs in plugin order, so it never makes a choice (design-basis:choice-points).
+    // Tokio runs in plugin order, so it never makes a choice:
+    // https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/architecture/choice-points.md
     fn chose(&mut self, _: &ChoicePoint<'_>, _: usize) {}
     fn started(&mut self, _: &Start<'_>) {}
     fn commanded<C: core::fmt::Debug>(&mut self, _: PluginId, _: &C) {}

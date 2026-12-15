@@ -1,5 +1,5 @@
 //! Stores command references for secrets resolved during startup.
-// design-basis:plugins-are-trusted, design-basis:ganzir-config/secrets-from-commands
+// design-basis:code-in-the-process-is-trusted, design-basis:ganzir-config/secrets-from-commands
 
 use alloc::string::String;
 
@@ -62,6 +62,10 @@ impl SecretRef {
     ///
     /// Keep sensitive literals out of `command`. Debug, serialization and
     /// resolution errors can expose its text.
+    ///
+    /// # Panics
+    ///
+    /// Propagates a panic from converting `command` into a [`String`].
     pub fn new(command: impl Into<String>) -> Self {
         Self {
             secret: command.into(),

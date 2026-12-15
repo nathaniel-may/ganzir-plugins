@@ -1,6 +1,6 @@
 ---
 kind: story
-parents: [expressible-and-replayable]
+parents: [behavior-in-tests]
 related: []
 evidence: []
 ---

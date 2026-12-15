@@ -80,7 +80,9 @@
 //! stages.
 
 // design-basis:ganzir-config/config-file, design-basis:ganzir-config/config-contract
-// design-basis:ganzir-config/secrets-from-commands, design-basis:plugin-names, design-basis:instance-id
+// design-basis:ganzir-config/secrets-from-commands
+// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/instance-id.md
 
 use std::collections::BTreeSet;
 use std::fmt::{self, Debug};
@@ -169,6 +171,10 @@ impl<P> Debug for Registration<P> {
 /// Registers the section under the plugin's [`LogicDefinition::name`].
 ///
 /// Use [`plugin_as`] when the application chose a different name.
+///
+/// # Panics
+///
+/// Propagates a panic from the plugin's [`LogicDefinition::name`].
 pub fn plugin<P: SectionSchema + LogicDefinition>() -> Registration<P> {
     plugin_as::<P>(P::name())
 }
@@ -177,6 +183,10 @@ pub fn plugin<P: SectionSchema + LogicDefinition>() -> Registration<P> {
 ///
 /// Use the same name as [`AppBuilder::add_plugin_as`](ganzir::AppBuilder::add_plugin_as)
 /// for a renamed plugin, or name a section that supplies application settings.
+///
+/// # Panics
+///
+/// Propagates a panic from converting `name` into a [`String`].
 pub fn plugin_as<P: SectionSchema>(name: impl Into<String>) -> Registration<P> {
     Registration {
         name: name.into(),
@@ -395,10 +405,6 @@ impl<E: DriverDefaults, R: Registrations> TypedLoader<E, R> {
     /// Returns [`RegistrationError::SectionTwice`] for a repeated section,
     /// [`RegistrationError::DriverSection`] for a claim on [`DRIVER_SECTION`],
     /// or [`RegistrationError::KeyOwnedTwice`] for a repeated schema key.
-    ///
-    /// # Panics
-    ///
-    /// Propagates panics from custom [`Registrations`] implementations.
     pub fn new(registrations: R) -> Result<Self, RegistrationError> {
         let mut names = BTreeSet::from([DRIVER_SECTION.to_owned()]);
         registrations.register(&mut names)?;
@@ -437,8 +443,8 @@ impl<E: DriverDefaults, R: Registrations> TypedLoader<E, R> {
     ///
     /// # Panics
     ///
-    /// Propagates panics from application-supplied defaults, deserializers
-    /// or registration implementations.
+    /// Propagates panics from a registered section's defaults, its fields'
+    /// deserializers or a [`SectionSchema`] implemented by hand.
     pub fn load_document(&self, document: Document) -> Result<Snapshot<E, R::Snapshot>, LoadError> {
         let Document(mut file) = document;
         if let Some(section) = file.keys().find(|s| !self.names.contains(s.as_str())) {

@@ -76,7 +76,7 @@ pub enum TimeLimit {
     After(u64),
     /// No limit: wait as long as it takes. For a phase deadline, the phase
     /// waits as long as Holds remain.
-    // design-basis:holds-gate-phases
+    // https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/holds-gate-phases.md
     None,
 }
 

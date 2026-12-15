@@ -1,7 +1,7 @@
 ---
 kind: product
 parents: [ganzir-config/change-settings-while-running]
-related: [ganzir-config/config-contract, ganzir-config/config-file, ganzir-config/secrets-from-commands]
+related: [ganzir-config/config-contract, ganzir-config/config-file, ganzir-config/secrets-from-commands, live-config-stays-off]
 evidence:
   - claim: rejected-baseline
     tier: test
@@ -39,7 +39,7 @@ A rejected revision preserves the baseline and effective live values. The plugin
 
 - The timing or count of filesystem events that the Tokio Adapter groups into one reload.
 - The Adapter's Command and Outcome payloads.
-- Successful filesystem watch registration. The Tokio Adapter logs a registration failure.
+- Successful filesystem watch registration. The Tokio Adapter logs a registration failure, and [the application isn't told in its own code](../../../../../docs/plugins/design-basis/mitigations/live-config-stays-off.md).
 
 ## Stability
 
