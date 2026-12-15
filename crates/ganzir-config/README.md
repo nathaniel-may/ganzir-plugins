@@ -51,7 +51,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - [How secrets stay out of the config](docs/design-basis/product/secrets-from-commands.md)
 - [What an edit does while running](docs/design-basis/product/live-config-contract.md)
 
-Applications using live config must include `ConfigWatchDegraded` in `messages!`. Handle the Fact to tell operators that edits may require an instance restart. The last accepted values stay in effect, and a watch error may still be followed by successful reloads. The Tokio Adapter logs the failure and reports a reload panic during unwinding. A build with `panic = "abort"` aborts before that report.
+Applications using live config must include `ConfigWatchDegraded` in `messages!`. The Fact names the first watch or reload thread failure. A later failure that ends reloading produces another Fact so the application can update what it tells operators. After a watch failure, the Tokio Adapter's periodic reads still pick up stable edits. The last accepted values stay in effect until a revision succeeds. With polling disabled, or if the reload thread fails to start or panics, tell operators that edits may require an instance restart. The Tokio Adapter logs the failure and reports a reload panic during unwinding. A build with `panic = "abort"` aborts before that report.
+
+`FileWatcher::new` re-reads the config path every 30 seconds by default. To expose the restart-only setting, main registers `FileWatcherSection` with `typed::restart_only` under a name it chooses, reads `FileWatcherConfig::poll_interval()` at startup and passes it to `FileWatcher::with_poll_interval`. Use a positive duration or `"none"` to disable periodic reads. For example, an application that chooses the name `config-watch` can accept:
+
+```toml
+[config-watch]
+poll-interval = "none"
+```
 
 ## Test without the real service
 

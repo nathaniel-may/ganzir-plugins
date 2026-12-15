@@ -31,7 +31,7 @@ The config and log crates are first released here in `v0.5.0`.
 ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
 ```
 
-Applications with live config can handle `ConfigWatchDegraded` to tell operators that edits may require a restart. The last accepted values stay in effect. [Live config contract](crates/ganzir-config/docs/design-basis/product/live-config-contract.md)
+Applications with live config can handle `ConfigWatchDegraded` using its reason and the polling setting. The Tokio Adapter re-reads the config path every 30 seconds by default, including after a watch failure. With polling disabled or the reload thread stopped, edits may require a restart. [Live config contract](crates/ganzir-config/docs/design-basis/product/live-config-contract.md)
 
 ## Design basis
 

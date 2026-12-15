@@ -14,8 +14,11 @@
 //! changed section's complete live values and each changed restart-only
 //! key's location. A rejected revision leaves the previous values in
 //! effect. Each distinct rejection is sent once until a revision succeeds.
-//! Handle [`ConfigWatchDegraded`] to tell operators that edits may need an
-//! instance restart.
+//! Handle [`ConfigWatchDegraded`] using its reason and the Adapter's settings.
+//! With periodic reads enabled in the Tokio Adapter, a filesystem watch failure
+//! can delay edits until the next read and settling. Edits may need an instance
+//! restart after a watch failure with polling disabled, or if the reload thread
+//! cannot start or panics.
 //!
 //! # Examples
 //!
@@ -222,15 +225,19 @@ pub struct ConfigRejected {
     pub reason: RejectReason,
 }
 
-/// Reports that future config edits may require an instance restart.
+/// Reports a filesystem watch failure or the loss of the reload thread.
 ///
-/// The last accepted values stay in effect. Later revisions can still arrive
-/// after [`ConfigWatchFailure::WatchError`]. Each config plugin instance
-/// publishes its first failure between Started and Stopping.
+/// The last accepted values stay in effect. With periodic reads enabled in
+/// the Tokio Adapter, a watch failure can delay edits until the next read and
+/// settling. With polling disabled, a watch failure may require a restart
+/// to pick up edits. Failure to start the reload thread or a reload panic
+/// ends reloading. Between Started and Stopping each plugin instance publishes
+/// the first failure and reports a later loss of the reload thread once,
+/// so the application can update its advice if periodic reads stop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct ConfigWatchDegraded {
-    /// The failure that made live delivery unreliable.
+    /// The failure reported by the Adapter.
     pub reason: ConfigWatchFailure,
 }
 
@@ -252,7 +259,7 @@ pub enum ConfigWatchFailure {
 
 ganzir_macros::fact!(TakesEffectOnRestart, ConfigRejected, ConfigWatchDegraded);
 
-/// Starts or stops the Adapter's file watch.
+/// Starts or stops the Adapter’s monitoring of the config file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum ConfigCommand {

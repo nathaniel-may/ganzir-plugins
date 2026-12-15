@@ -104,7 +104,7 @@ where
 #[derive(Debug)]
 pub struct FileLogic<U> {
     watching: bool,
-    reported_failure: bool,
+    reported_failure: Option<ConfigWatchFailure>,
     rejected: Vec<RejectReason>,
     update: PhantomData<fn() -> U>,
 }
@@ -113,7 +113,7 @@ impl<U> Default for FileLogic<U> {
     fn default() -> Self {
         Self {
             watching: false,
-            reported_failure: false,
+            reported_failure: None,
             rejected: Vec::new(),
             update: PhantomData,
         }
@@ -167,11 +167,16 @@ impl<U: Clone + Debug + Eq + 'static> FileLogic<U> {
             return;
         }
         match outcome {
-            FileOutcome::WatchFailed { reason } if !self.reported_failure => {
-                self.reported_failure = true;
-                out.send(ConfigWatchDegraded { reason: *reason });
+            FileOutcome::WatchFailed { reason } => {
+                let should_report = match self.reported_failure {
+                    None => true,
+                    Some(previous) => !ends_reloading(previous) && ends_reloading(*reason),
+                };
+                if should_report {
+                    self.reported_failure = Some(*reason);
+                    out.send(ConfigWatchDegraded { reason: *reason });
+                }
             }
-            FileOutcome::WatchFailed { .. } => {}
             FileOutcome::Revision(result) => self.publish_revision(result, out),
         }
     }
@@ -206,6 +211,13 @@ impl<U: Clone + Debug + Eq + 'static> FileLogic<U> {
             Err(_) => {}
         }
     }
+}
+
+fn ends_reloading(reason: ConfigWatchFailure) -> bool {
+    matches!(
+        reason,
+        ConfigWatchFailure::ReloadThreadStartFailed | ConfigWatchFailure::ReloadPanicked
+    )
 }
 
 #[cfg(test)]
@@ -270,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn watch_failures_are_reported_once_only_while_watching() {
+    fn watch_failures_are_reported_once_per_severity_while_watching() {
         let mut logic = FileLogic::default();
         let failure = |reason| Msg::FileOutcome(FileOutcome::WatchFailed { reason });
 
@@ -289,8 +301,25 @@ mod tests {
         );
         assert!(reported(&mut logic, Ok(FileChanges::empty())).is_empty());
         let repeated =
-            deliver(&mut logic, failure(ConfigWatchFailure::ReloadPanicked)).expect("wired");
+            deliver(&mut logic, failure(ConfigWatchFailure::WatchStartFailed)).expect("wired");
         assert_eq!(repeated.sent().count(), 0);
+
+        let terminal =
+            deliver(&mut logic, failure(ConfigWatchFailure::ReloadPanicked)).expect("wired");
+        assert!(
+            terminal
+                .sent()
+                .eq([&Msg::ConfigWatchDegraded(ConfigWatchDegraded {
+                    reason: ConfigWatchFailure::ReloadPanicked,
+                })])
+        );
+        for reason in [
+            ConfigWatchFailure::WatchError,
+            ConfigWatchFailure::ReloadPanicked,
+        ] {
+            let later = deliver(&mut logic, failure(reason)).expect("wired");
+            assert_eq!(later.sent().count(), 0);
+        }
 
         let mut logic = FileLogic::default();
         deliver(&mut logic, Msg::Started(Started)).expect("wired");
