@@ -33,7 +33,7 @@ These rules keep a published plugin composable: applications combine it with plu
 - Take your section's name in the constructor too, and read each `LiveConfig` with `values_for(section)`: every instance of your plugin receives every instance's updates.
 - Choose a field's type by where its value comes from: a plain `T` the operator writes, a `Derived<T>` a command prints, or a `SecretRef` for anything secret. Never take a secret as a `String` or a `Derived<T>`, whose errors may quote it.
 - Declare a `SecretRef` or `Derived<T>` in the `restart` struct, never `live`; the compiler doesn't check this. [Each holds only the command][secrets-from-commands].
-- Resolve a `SecretRef` or `Derived<T>` once, at startup, where the adapter is built, with `ganzir-config`'s `ResolveSecret` or `ResolveDerived`. Pass the resulting `Secret<T>` or value to the adapter's constructor, and never put a secret in a Message or a Command.
+- Resolve a `SecretRef` or `Derived<T>` once, at startup, in the application's `main`, with `ganzir-config`'s `ResolveSecret` or `ResolveDerived`. Pass a `Secret<T>` to the adapter's constructor: logic never holds a secret, and neither does a Message or a Command. Pass a derived value, which isn't secret, to whichever constructor uses it, the logic's or the adapter's.
 - If the plugin needs the instance id, take `ganzir_run::InstanceId` in your constructor. [`main` makes the one id][instance-id]; never make your own.
 
 ### Shape
@@ -52,7 +52,7 @@ These rules keep a published plugin composable: applications combine it with plu
 ### Requests and Lifecycle
 
 - Keep the [`Reply`][request-correlation] of each Request you haven't answered yet, in your logic's state or in the Command and Outcome that do its work. Drop it as you answer, so nothing is answered twice. `ganzir-requests`' `OpenRequests` does both; your own state works too when it already tracks the work.
-- Answer a Request kept in `OpenRequests` through the table, which removes it: `respond` or `respond_all` with a Response, `stopped`, `stopped_all` or `detached` without one. Calling `out.respond` on a Request still in the table lets `respond_all` answer it again, which stops the instance with `Miswired::AnsweredTwice`. Use `out.respond` for a Request you answer at once or keep in your own state.
+- Answer a Request kept in `OpenRequests` through the table, which removes it: `respond` or `respond_all` with a Response, `stopped`, `stopped_all` or `detached` without one. Calling `out.respond` on a Request still in the table lets `respond_all` answer it again, which stops the instance with `Miswired::AnsweredTwice`. For a Request you answer at once or keep in your own state, use `out.respond` when the answer carries a Response; otherwise end it with `out.stopped` or `out.detached`, under the validity rules linked in the next bullet.
 - Read [when `stopped` and `detached` are valid][one-terminal-answer] before reporting either. Reporting one where it isn't stops the instance with `Miswired::NotCanceled`.
 - Write the `Stopping` handler knowing that Starting completed but `Started` may never have arrived: a shutdown request [never interrupts Starting][holds-gate-phases], but it does skip Running. An instance that passes its Starting deadline exits without Stopping.
 
