@@ -46,7 +46,7 @@ The config plugin publishes `ConfigWatchDegraded` for the first watch failure be
 - The timing or count of filesystem events that the Tokio Adapter groups into one reload.
 - The Adapter's Command and Outcome payloads.
 - Successful watch registration or automatic recovery after a watch failure.
-- Detection of changes the filesystem backend reports neither as events nor as errors.
+- Detection of changes that the filesystem backend fails to report or the Adapter filters out. This includes replacing a parent of the config directory, pointing a symlink used to reach the config file at another directory, and editing the target of a symlinked config file outside the watched directory.
 - A Fact for a reload panic in a Tokio build with `panic = "abort"`. The process aborts before the Adapter can report the failure.
 
 ## Stability

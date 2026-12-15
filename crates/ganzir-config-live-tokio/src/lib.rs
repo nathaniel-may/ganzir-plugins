@@ -214,11 +214,12 @@ impl DirectoryWatch {
                     Box::new(move |event| {
                         match event {
                             Ok(event)
-                                if lost_directory(
-                                    &event,
-                                    &watched_directory,
-                                    canonical_directory.as_deref(),
-                                ) =>
+                                if !event.need_rescan()
+                                    && lost_directory(
+                                        &event,
+                                        &watched_directory,
+                                        canonical_directory.as_deref(),
+                                    ) =>
                             {
                                 tracing::error!(
                                     path = %watched_directory.display(),
@@ -226,7 +227,7 @@ impl DirectoryWatch {
                                 );
                             }
                             Ok(event) => {
-                                if concerns(&event, &path) {
+                                if event.need_rescan() || concerns(&event, &path) {
                                     let _ = tx.send(());
                                 }
                                 return;

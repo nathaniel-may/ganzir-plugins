@@ -1,4 +1,4 @@
-//! Exercises the watch failure paths through a Tokio application.
+//! Exercises watch failures and lost-event recovery through a Tokio application.
 
 use std::borrow::Cow;
 use std::convert::Infallible;
@@ -347,6 +347,48 @@ fn a_watch_error_reports_the_failure_and_later_edits_apply() {
         Some(Port(2)),
         "the later edit never reached the application"
     );
+}
+
+#[test]
+fn a_pathless_rescan_notice_applies_a_missed_edit() {
+    let dir = Dir::new("rescan");
+    let path = dir.file();
+    std::fs::write(&path, "[settings]\nport = 0").expect("initial config");
+    let edit_path = path.clone();
+    let handler = Arc::new(Mutex::new(None::<WatchEvent>));
+    let registered = Arc::clone(&handler);
+    let rescan = Arc::clone(&handler);
+    let seen = check_watch(
+        &path,
+        false,
+        |watcher| InjectedWatcher {
+            watcher,
+            register: Some(move |_: &Path, event: WatchEvent| {
+                *registered.lock().expect("event handler") = Some(event);
+                // Leave the native watcher unregistered so only the rescan can trigger a reload.
+                notify::recommended_watcher(|_| {})
+            }),
+            spawn: |work| thread::Builder::new().spawn(work),
+            expected_registered: true,
+        },
+        Some(Box::new(move || {
+            let mut handler = rescan.lock().expect("event handler");
+            let event = handler
+                .as_mut()
+                .expect("handler installed before first reload");
+            std::fs::write(edit_path, "[settings]\nport = 2").expect("missed edit");
+            event(Ok(
+                notify::Event::new(EventKind::Other).set_flag(notify::event::Flag::Rescan)
+            ));
+        })),
+    );
+    assert_eq!(
+        seen.live,
+        Some(Port(2)),
+        "the missed edit never reached the application"
+    );
+    assert!(seen.reasons.is_empty());
+    assert!(seen.outcomes.is_empty());
 }
 
 #[cfg(target_os = "linux")]
