@@ -1,0 +1,57 @@
+[package]
+name = "ganzir-log"
+description = "The Ganzir log Witness, deterministic renderer, and live level plugin."
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/ganzir-log"
+readme.workspace = true
+keywords = ["logging", "tracing", "replay"]
+categories = ["development-tools::debugging", "no-std"]
+include.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-config"]
+
+[dependencies]
+# `serde` on the kernel encodes `Reply` as the `REPLY_TOKEN` newtype.
+ganzir = { workspace = true, features = ["serde"] }
+ganzir-run.workspace = true
+ganzir-configurable.workspace = true
+ganzir-config-live = { workspace = true, features = ["serde"] }
+ganzir-macros.workspace = true
+serde.workspace = true
+# `digest-over`'s SHA-256. `no_std`: no default features.
+sha2 = { version = "0.11", default-features = false }
+
+[dev-dependencies]
+ganzir-config-live-tokio = { path = "../ganzir-config-live-tokio" }
+ganzir-config-live-sim = { path = "../ganzir-config-live-sim" }
+ganzir-sim = { path = "../ganzir-sim" }
+ganzir-signal-sim = { path = "../ganzir-signal-sim" }
+serde_json = "1"
+tracing = { workspace = true, features = ["std"] }
+ganzir-log-sim = { path = "../ganzir-log-sim" }
+ganzir-test = { path = "../ganzir-test" }
+ganzir-config = { path = "../ganzir-config" }
+ganzir-ecosystem-tokio = { path = "../ganzir-ecosystem-tokio" }
+ganzir-log-tokio = { path = "../ganzir-log-tokio" }
+ganzir-run = { path = "../ganzir-run", features = ["random"] }
+ganzir-tokio = { path = "../ganzir-tokio" }
+ganzir-signal = { path = "../ganzir-signal", features = ["serde"] }
+ganzir-signal-tokio = { path = "../ganzir-signal-tokio" }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+# The snapshot tests render the time plugin's own Messages and Commands,
+# with real `Reply`s minted through `Outside`.
+ganzir-ecosystem-sim = { path = "../ganzir-ecosystem-sim" }
+ganzir-time = { path = "../ganzir-time", features = ["serde"] }
+ganzir-time-sim = { path = "../ganzir-time-sim" }
+proptest = "1.12.0"
+# `tests/cost.rs` counts allocations per rendered line.
+stats_alloc = "0.1.10"
+
+[lints]
+workspace = true

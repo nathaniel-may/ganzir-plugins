@@ -1,0 +1,33 @@
+{"ts":"1970-01-01T00:00:00.000Z","level":"info","kind":"log","name":"run","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","log-format":2}}
+{"ts":"1970-01-01T00:00:00.001Z","level":"info","kind":"log","name":"roster","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"plugins":["0:time","1:signal","2:config","3:requester","4:probe","5:probe"]}}
+{"ts":"1970-01-01T00:00:00.002Z","level":"info","seq":0,"kind":"fact","name":"Starting","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.003Z","level":"debug","cause":0,"plugin":"0:time","kind":"command","name":"ReadClock","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.004Z","level":"debug","cause":0,"plugin":"1:signal","kind":"command","name":"Listen","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.005Z","level":"info","seq":1,"plugin":"0:time","kind":"outcome","name":"ClockRead","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":0}}
+{"ts":"1970-01-01T00:00:00.006Z","level":"info","seq":2,"cause":1,"plugin":"0:time","kind":"fact","name":"TimeIs","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":0}}
+{"ts":"1970-01-01T00:00:00.007Z","level":"info","seq":3,"kind":"fact","name":"Started","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.008Z","level":"debug","cause":3,"plugin":"4:probe","kind":"command","name":"ProbeCommand","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.009Z","level":"debug","cause":3,"plugin":"2:config","kind":"command","name":"Watch","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.010Z","level":"debug","cause":3,"plugin":"5:probe","kind":"command","name":"ProbeCommand","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.011Z","level":"debug","plugin":"4:probe","kind":"log","name":"optional adapter detail","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.012Z","level":"info","plugin":"4:probe","kind":"log","name":"adapter probe","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"debug":"Some(7)","display":"alpha","elapsed":7,"marker":"alpha","unit":"None"}}
+{"ts":"1970-01-01T00:00:00.013Z","level":"debug","plugin":"5:probe","kind":"log","name":"optional adapter detail","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.014Z","level":"info","plugin":"5:probe","kind":"log","name":"adapter probe","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"debug":"Some(7)","display":"alpha","elapsed":7,"marker":"alpha","unit":"None"}}
+{"ts":"1970-01-01T00:00:00.015Z","level":"info","seq":9,"plugin":"5:probe","kind":"outcome","name":"ProbeDone","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.016Z","level":"info","seq":4,"cause":3,"plugin":"3:requester","kind":"request","name":"TimerRequested","rid":0,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"when":{"After":5}}}
+{"ts":"1970-01-01T00:00:00.017Z","level":"debug","cause":4,"plugin":"0:time","kind":"command","name":"Sleep","rid":0,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"when":{"After":5}}}
+{"ts":"1970-01-01T00:00:00.018Z","level":"info","seq":8,"plugin":"4:probe","kind":"outcome","name":"ProbeDone","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.019Z","level":"info","seq":5,"cause":3,"plugin":"3:requester","kind":"request","name":"TimerRequested","rid":1,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"when":{"After":20}}}
+{"ts":"1970-01-01T00:00:00.020Z","level":"debug","cause":5,"plugin":"0:time","kind":"command","name":"Sleep","rid":1,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"when":{"After":20}}}
+{"ts":"1970-01-01T00:00:00.021Z","level":"info","seq":6,"cause":3,"plugin":"3:requester","kind":"cancel","name":"Cancel","rid":1,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"request":"TimerRequested"}}
+{"ts":"1970-01-01T00:00:00.022Z","level":"info","seq":7,"cause":6,"plugin":"3:requester","kind":"response","name":"Cancellation","rid":1,"took_ms":3,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"how":"Detached","request":"TimerRequested"}}
+{"ts":"1970-01-01T00:00:00.023Z","level":"info","seq":10,"plugin":"2:config","kind":"outcome","name":"FileOutcome","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"live":[{"section":"requester","values":{"count":3}}],"restart":[]}}
+{"ts":"1970-01-01T00:00:00.024Z","level":"info","seq":11,"cause":10,"plugin":"2:config","kind":"fact","name":"LiveConfig","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"section":"requester","values":{"count":3}}}
+{"ts":"1970-01-01T00:00:00.025Z","level":"info","seq":12,"plugin":"0:time","kind":"outcome","name":"Elapsed","rid":0,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":5}}
+{"ts":"1970-01-01T00:00:00.026Z","level":"info","seq":13,"cause":12,"plugin":"3:requester","kind":"response","name":"TimerFired","rid":0,"took_ms":10,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":5}}
+{"ts":"1970-01-01T00:00:00.027Z","level":"info","seq":14,"plugin":"0:time","kind":"outcome","name":"Elapsed","rid":1,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":20}}
+{"ts":"1970-01-01T00:00:00.028Z","level":"info","seq":15,"cause":14,"plugin":"3:requester","kind":"late","name":"TimerFired","rid":1,"instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610","msg":{"now":20}}
+{"ts":"1970-01-01T00:00:00.029Z","level":"info","seq":16,"plugin":"1:signal","kind":"outcome","name":"Interrupted","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.030Z","level":"info","seq":17,"cause":16,"plugin":"1:signal","kind":"fact","name":"ShutdownRequested","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.031Z","level":"info","seq":18,"cause":17,"kind":"fact","name":"Stopping","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}
+{"ts":"1970-01-01T00:00:00.032Z","level":"debug","cause":18,"plugin":"2:config","kind":"command","name":"Unwatch","instance":"d6bcf3ad-e774-46a0-aef8-1cf1a3f73610"}

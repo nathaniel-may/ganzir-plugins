@@ -1,0 +1,33 @@
+1970-01-01T00:00:00.000Z I - - - ¶ "run" - instance=d6bcf3ad-e774-46a0-aef8-1cf1a3f73610 log-format=2
+1970-01-01T00:00:00.001Z I - - - ¶ "roster" - plugins=[0:time,1:signal,2:config,3:requester,4:probe,5:probe]
+1970-01-01T00:00:00.002Z I #0 - - • Starting -
+1970-01-01T00:00:00.003Z D - 0 0:time ↓ ReadClock -
+1970-01-01T00:00:00.004Z D - 0 1:signal ↓ Listen -
+1970-01-01T00:00:00.005Z I #1 - 0:time ↑ ClockRead - now=0
+1970-01-01T00:00:00.006Z I #2 1 0:time • TimeIs - now=0
+1970-01-01T00:00:00.007Z I #3 - - • Started -
+1970-01-01T00:00:00.008Z D - 3 4:probe ↓ ProbeCommand -
+1970-01-01T00:00:00.009Z D - 3 2:config ↓ Watch -
+1970-01-01T00:00:00.010Z D - 3 5:probe ↓ ProbeCommand -
+1970-01-01T00:00:00.011Z D - - 4:probe ¶ "optional adapter detail" -
+1970-01-01T00:00:00.012Z I - - 4:probe ¶ "adapter probe" - debug="Some(7)" display="alpha" elapsed=7 marker=alpha unit="None"
+1970-01-01T00:00:00.013Z D - - 5:probe ¶ "optional adapter detail" -
+1970-01-01T00:00:00.014Z I - - 5:probe ¶ "adapter probe" - debug="Some(7)" display="alpha" elapsed=7 marker=alpha unit="None"
+1970-01-01T00:00:00.015Z I #9 - 5:probe ↑ ProbeDone -
+1970-01-01T00:00:00.016Z I #4 3 3:requester → TimerRequested r0 when.After=5
+1970-01-01T00:00:00.017Z D - 4 0:time ↓ Sleep r0 when.After=5
+1970-01-01T00:00:00.018Z I #8 - 4:probe ↑ ProbeDone -
+1970-01-01T00:00:00.019Z I #5 3 3:requester → TimerRequested r1 when.After=20
+1970-01-01T00:00:00.020Z D - 5 0:time ↓ Sleep r1 when.After=20
+1970-01-01T00:00:00.021Z I #6 3 3:requester ⊘ Cancel r1 request=TimerRequested
+1970-01-01T00:00:00.022Z I #7 6 3:requester ← Cancellation r1 took=3ms how=Detached request=TimerRequested
+1970-01-01T00:00:00.023Z I #10 - 2:config ↑ FileOutcome - live.0.section=requester live.0.values.count=3 restart=[]
+1970-01-01T00:00:00.024Z I #11 10 2:config • LiveConfig - section=requester values.count=3
+1970-01-01T00:00:00.025Z I #12 - 0:time ↑ Elapsed r0 now=5
+1970-01-01T00:00:00.026Z I #13 12 3:requester ← TimerFired r0 took=10ms now=5
+1970-01-01T00:00:00.027Z I #14 - 0:time ↑ Elapsed r1 now=20
+1970-01-01T00:00:00.028Z I #15 14 3:requester ⇠ TimerFired r1 now=20
+1970-01-01T00:00:00.029Z I #16 - 1:signal ↑ Interrupted -
+1970-01-01T00:00:00.030Z I #17 16 1:signal • ShutdownRequested -
+1970-01-01T00:00:00.031Z I #18 17 - • Stopping -
+1970-01-01T00:00:00.032Z D - 18 2:config ↓ Unwatch -

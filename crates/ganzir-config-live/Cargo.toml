@@ -1,0 +1,36 @@
+[package]
+name = "ganzir-config-live"
+description = "The Ganzir plugin that reports configuration file edits as Facts."
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/ganzir-config-live"
+readme.workspace = true
+keywords = ["configuration", "reload", "plugin", "no-std"]
+categories = ["config", "no-std"]
+include.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-config"]
+
+[features]
+serde = ["dep:serde", "ganzir/serde", "ganzir-configurable/serde"]
+
+[dependencies]
+ganzir-macros.workspace = true
+ganzir.workspace = true
+serde = { workspace = true, optional = true }
+ganzir-configurable.workspace = true
+
+[dev-dependencies]
+ganzir-config = { path = "../ganzir-config" }
+ganzir-ecosystem-sim = { path = "../ganzir-ecosystem-sim" }
+# Unit tests deliver to private handlers with `deliver`/`Seed`.
+ganzir-test = { path = "../ganzir-test" }
+serde.workspace = true
+
+[lints]
+workspace = true

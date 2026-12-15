@@ -1,0 +1,48 @@
+[package]
+name = "ganzir-config"
+description = "Typed TOML bootstrap config and startup command references for Ganzir applications."
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/ganzir-config"
+readme.workspace = true
+keywords = ["configuration", "toml", "secrets", "plugin"]
+categories = ["config"]
+include.workspace = true
+
+[dependencies]
+ganzir.workspace = true
+# `DriverDefaults`: each Ecosystem's defaults for the driver's settings.
+ganzir-run.workspace = true
+ganzir-configurable.workspace = true
+serde = { workspace = true, features = ["std"] }
+toml = { version = "1.2.1", default-features = false, features = ["std", "serde", "parse"] }
+serde_ignored = "0.1.14"
+serde_path_to_error = "0.1.20"
+tracing = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+# Its `ConfigRejected`, serialized too, to check a rejected reload's Fact
+# holds no value.
+ganzir-config-live = { path = "../ganzir-config-live", features = ["serde"] }
+# `display` only for tests, to serialize the Fact; the library doesn't need it.
+toml = { version = "1.2.1", default-features = false, features = ["std", "serde", "display"] }
+ganzir-ecosystem-sim = { path = "../ganzir-ecosystem-sim" }
+ganzir-ecosystem-tokio = { path = "../ganzir-ecosystem-tokio" }
+# To check that no serialized `FileChanges` or `RejectReason` holds a
+# command's output.
+serde_json = "1"
+
+# A `std` crate: it reads files, so the workspace's `no_std` lints don't
+# fit. It keeps the panic-freedom ones: every failure is a `LoadError`.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"

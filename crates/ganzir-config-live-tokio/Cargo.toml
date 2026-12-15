@@ -1,0 +1,36 @@
+[package]
+name = "ganzir-config-live-tokio"
+description = "Tokio Adapter for watching and reloading Ganzir config files."
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/ganzir-config-live-tokio"
+readme.workspace = true
+keywords = ["configuration", "reload", "tokio", "plugin"]
+categories = ["config", "asynchronous"]
+include.workspace = true
+
+[dependencies]
+ganzir.workspace = true
+ganzir-ecosystem-tokio.workspace = true
+ganzir-config.workspace = true
+ganzir-config-live.workspace = true
+tracing = { workspace = true, features = ["std"] }
+# Event-driven watching: edits are rare, so polling would be wasted work.
+notify = "8.2.2"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dev-dependencies]
+ganzir-macros = { path = "../ganzir-macros" }
+ganzir-run = { path = "../ganzir-run" }
+ganzir-tokio = { path = "../ganzir-tokio" }
+ganzir-time = { path = "../ganzir-time" }
+ganzir-time-tokio = { path = "../ganzir-time-tokio" }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
