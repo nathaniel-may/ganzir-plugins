@@ -30,7 +30,7 @@ The application keeps running on the last values it accepted, which are the ones
 
 **Missing.** The adapter writes a warning when the watch or the thread can't start, and an error when a running watch fails. A panic during a reload, such as one in a field's deserializer, ends the reload thread, and the adapter logs nothing about the edits that follow. The [risk budget](../risk-budget.md#work-that-stops-or-slows) doesn't count a log line, because an application can't act on one.
 
-The crate came from Ganzir with this behavior, and telling the application needs a new typed Fact or Outcome, which changes its API. A maintainer has yet to choose between adding one and granting an exception, so the [ledger](../exceptions.md) holds none.
+The crate came from Ganzir with this behavior, and telling the application needs a new typed Message, which changes its API. Until one exists, a maintainer-approved [exception](../exceptions.md#live-config-can-stop-unannounced) covers the gap.
 
 ## Test
 

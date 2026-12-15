@@ -61,6 +61,16 @@ use ganzir_ecosystem_sim::{Sim, SimCx, VirtualTime};
 /// against the latest accepted revision. Equal timestamps keep input
 /// order. The config logic ignores any Outcomes delivered after it
 /// stops watching.
+///
+/// # Panics
+///
+/// Propagates any panic in the application's code during
+/// [`BoundFile::reload`], such as one in a section's default, a field's
+/// deserializer, the comparison of typed values or a live update's
+/// constructor. Every scripted revision is loaded while handling
+/// [`ConfigCommand::Watch`], so the panic surfaces when the watch
+/// starts, before any Outcome is delivered, even if the edit that
+/// causes it is due later.
 pub struct SimFile<R: Routes> {
     file: BoundFile<Sim, R>,
     edits: Vec<(VirtualTime, Option<String>)>,
