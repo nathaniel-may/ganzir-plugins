@@ -14,7 +14,7 @@ pub struct FileWatcherSection;
 config_section! {
     plugin FileWatcherSection;
 
-    /// Controls the interval between config file reads when no watch event arrives.
+    /// Controls the interval between periodic config file reads.
     ///
     /// The `poll-interval` key defaults to `"30 seconds"`, and `"none"`
     /// leaves the watcher dependent on filesystem events. Changes take effect

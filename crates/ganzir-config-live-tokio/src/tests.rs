@@ -247,12 +247,37 @@ where
             Outcome = FileOutcome<LiveConfig<Settings>>,
         >,
 {
+    check_watch_with_startup(
+        path,
+        None,
+        on_failure,
+        interval,
+        make_adapter,
+        after_first_revision,
+    )
+}
+
+fn check_watch_with_startup<A>(
+    path: &Path,
+    startup_path: Option<&Path>,
+    on_failure: bool,
+    interval: Option<TimeLimit>,
+    make_adapter: impl FnOnce(SettingsWatcher) -> A,
+    after_first_revision: Option<Box<dyn FnOnce()>>,
+) -> Seen
+where
+    A: Adapter<
+            Ecosystem = Tokio,
+            Command = ConfigCommand,
+            Outcome = FileOutcome<LiveConfig<Settings>>,
+        >,
+{
     let startup =
         TypedLoader::<Tokio, _>::new(section::<Settings, _>("settings", |section, values| {
             LiveConfig::<Settings> { section, values }
         }))
         .expect("registration")
-        .start(None)
+        .start(startup_path)
         .expect("loads");
     let (config, file) = startup
         .assemble(|snapshot| Ok::<_, Infallible>(snapshot.clone()))
@@ -638,6 +663,61 @@ mod polling_paths {
         assert_eq!(seen.revisions, 1);
     }
 
+    fn restore_after_missing_parent(name: &str, restored_port: u16) -> Seen {
+        let dir = Dir::new(name);
+        let parent = dir.0.join("parent");
+        let watched = parent.join("watched");
+        std::fs::create_dir_all(&watched).expect("create watched directory");
+        let path = watched.join("app.toml");
+        std::fs::write(&path, "[settings]\nport = 2").expect("write startup file");
+        let moved = dir.0.join("moved");
+        let replacement = path.clone();
+        let (removed, missing) = mpsc::channel();
+        thread::scope(|scope| {
+            scope.spawn(move || {
+                missing
+                    .recv_timeout(Duration::from_secs(2))
+                    .expect("application moved the parent");
+                // Hold the path absent across several polls and the settling period.
+                thread::sleep(SETTLE * 4);
+                std::fs::create_dir_all(watched).expect("replace watched directory");
+                std::fs::write(replacement, format!("[settings]\nport = {restored_port}"))
+                    .expect("write replacement file");
+            });
+            check_watch_with_startup(
+                &path,
+                Some(&path),
+                false,
+                Some(FAST_POLL),
+                |watcher| watcher,
+                Some(Box::new(move || {
+                    std::fs::rename(parent, moved).expect("move parent aside");
+                    removed.send(()).expect("coordinate outage");
+                })),
+            )
+        })
+    }
+
+    #[test]
+    fn polling_keeps_live_values_until_a_changed_file_returns() {
+        let seen = restore_after_missing_parent("poll-missing-then-changed", 3);
+        assert_eq!(
+            seen.live,
+            Some(Port(3)),
+            "only the replacement file may change the live value"
+        );
+        assert_eq!(seen.revisions, 2);
+        assert_eq!(seen.rejections, 0);
+    }
+
+    #[test]
+    fn polling_reports_nothing_when_a_missing_file_returns_unchanged() {
+        let seen = restore_after_missing_parent("poll-missing-then-same", 2);
+        assert_eq!(seen.live, None, "the absent and restored file are silent");
+        assert_eq!(seen.revisions, 1);
+        assert_eq!(seen.rejections, 0);
+    }
+
     #[test]
     fn polling_follows_a_config_map_symlink_swap() {
         let dir = Dir::new("poll-config-map");
@@ -783,4 +863,69 @@ fn a_reload_panic_after_a_watch_failure_reaches_the_application() {
             ConfigWatchFailure::ReloadPanicked
         ]
     );
+}
+
+#[test]
+fn polling_applies_a_file_that_was_missing_at_startup() {
+    let dir = Dir::new("poll-first-file");
+    let path = dir.file();
+    let new_file = path.clone();
+    let seen = check_watch_at(
+        &path,
+        false,
+        Some(FAST_POLL),
+        |watcher| InjectedWatcher {
+            watcher,
+            // Keep the native watcher unregistered so only the timer sees the file.
+            register: Some(|_: &Path, _: WatchEvent| notify::recommended_watcher(|_| {})),
+            spawn: Some(spawn_reload),
+            after_unwatch: None,
+            expected_registered: true,
+        },
+        Some(Box::new(move || {
+            std::fs::write(new_file, "[settings]\nport = 2").expect("create config file");
+        })),
+    );
+    assert_eq!(seen.live, Some(Port(2)));
+    assert_eq!(seen.revisions, 2);
+    assert_eq!(seen.rejections, 0);
+}
+
+#[test]
+fn an_event_or_rescan_still_reloads_a_missing_file_as_empty() {
+    for (name, rescan) in [("missing-on-event", false), ("missing-on-rescan", true)] {
+        let dir = Dir::new(name);
+        let path = dir.file();
+        let removed_file = path.clone();
+        std::fs::write(&path, "[settings]\nport = 2").expect("write startup file");
+        let (registered, handler) = mpsc::channel::<WatchEvent>();
+        let seen = check_watch_with_startup(
+            &path,
+            Some(&path),
+            false,
+            Some(FAST_POLL),
+            |watcher| InjectedWatcher {
+                watcher,
+                register: Some(move |_: &Path, event: WatchEvent| {
+                    registered.send(event).expect("capture watch handler");
+                    notify::recommended_watcher(|_| {})
+                }),
+                spawn: Some(spawn_reload),
+                after_unwatch: None,
+                expected_registered: true,
+            },
+            Some(Box::new(move || {
+                std::fs::remove_file(&removed_file).expect("remove config file");
+                let event = if rescan {
+                    notify::Event::new(EventKind::Other).set_flag(notify::event::Flag::Rescan)
+                } else {
+                    notify::Event::new(EventKind::Remove(notify::event::RemoveKind::File))
+                        .add_path(removed_file)
+                };
+                handler.try_recv().expect("watch registered")(Ok(event));
+            })),
+        );
+        assert_eq!(seen.live, Some(Port(0)), "{name}");
+        assert_eq!(seen.revisions, 2, "{name}");
+    }
 }

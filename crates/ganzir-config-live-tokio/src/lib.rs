@@ -64,7 +64,11 @@ pub const SETTLE: Duration = Duration::from_millis(100);
 /// It reloads once to pick up changes since startup and again after each
 /// burst of relevant events settles for [`SETTLE`]. It also re-reads the
 /// configured path periodically and reloads when the read changes and settles.
-/// A rejected revision reports a typed [`FileOutcome`].
+/// A periodic read of a missing file keeps the current values and reports
+/// no revision. When the file returns, changed contents reload after settling.
+/// The first reload and reloads prompted by filesystem events or lost-event
+/// notices treat a missing file as an empty document. A rejected revision
+/// reports a typed [`FileOutcome`].
 ///
 /// The Adapter logs watch and reload thread failures, and the plugin publishes
 /// [`ConfigWatchDegraded`](ganzir_config_live::ConfigWatchDegraded) for the first
@@ -118,7 +122,7 @@ impl<R: Routes> FileWatcher<R> {
         Self::bind(path.into(), file, PollInterval::DEFAULT)
     }
 
-    /// Binds the startup file and sets how often it is re-read between watch events.
+    /// Binds the startup file and sets the interval between periodic reads.
     ///
     /// Pass [`TimeLimit::None`] to rely on filesystem events. This constructor
     /// performs no I/O. The application's main can load the value with
@@ -376,6 +380,10 @@ impl FileRead {
         })
     }
 
+    fn is_missing(&self) -> bool {
+        matches!(self.0, Ok(None))
+    }
+
     fn same_as(&self, other: &Self) -> bool {
         match (&self.0, &other.0) {
             (Ok(left), Ok(right)) => left == right,
@@ -420,7 +428,7 @@ fn reload_on_change(
         let now = Instant::now();
         if poll_at.is_some_and(|when| when <= now) {
             let read = read_file();
-            if read.same_as(&last) {
+            if read.is_missing() || read.same_as(&last) {
                 candidate = None;
                 poll_at = next_poll();
             } else if candidate

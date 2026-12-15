@@ -27,6 +27,14 @@ evidence:
     tier: test
     at: crates/ganzir-config-live-tokio/src/tests.rs::poll_interval_is_a_restart_setting_with_a_positive_duration_or_none
     asserts: "The restart-only section defaults to 30 seconds, accepts a positive duration or none, and rejects zero."
+  - claim: missing-periodic-file
+    tier: test
+    at: crates/ganzir-config-live-tokio/src/tests.rs::polling_paths::polling_keeps_live_values_until_a_changed_file_returns
+    asserts: "Periodic reads during a missing parent directory preserve current values until the replacement config settles."
+  - claim: missing-event-file
+    tier: test
+    at: crates/ganzir-config-live-tokio/src/tests.rs::an_event_or_rescan_still_reloads_a_missing_file_as_empty
+    asserts: "A filesystem event or lost-event notice can reload a missing file as an empty document."
 ---
 
 # Live config reports changes, rejections and watch failures
@@ -43,7 +51,7 @@ Each instance of `P` can receive every `LiveConfig<P>` Fact. The receiving plugi
 
 A rejected revision preserves the baseline and effective live values. The plugin issues `ConfigRejected` once for each distinct typed reason until a revision loads successfully.
 
-The Tokio Adapter reloads on relevant filesystem events and on lost-event notices. It also re-reads the configured path every 30 seconds by default. The periodic deadline is independent of watch events. A changed periodic read waits for the file to settle before applying a revision. An unchanged read produces no Outcome or log entry. Stopping ends the periodic wait.
+The Tokio Adapter reloads on relevant filesystem events and on lost-event notices. It also re-reads the configured path every 30 seconds by default. The periodic deadline is independent of watch events. A changed periodic read waits for the file to settle before applying a revision. An unchanged periodic read produces no Outcome or log entry. A periodic read of a missing file also produces no Outcome or log entry and keeps the current values. When the file appears or returns with changed contents, a periodic read applies the revision after settling. The initial reload, filesystem events and lost-event notices treat a missing file as an empty document. Stopping ends the periodic wait.
 
 Main can register `FileWatcherSection` under its chosen name and pass the loaded `poll-interval` to `FileWatcher::with_poll_interval`. The setting is restart-only and accepts a positive `TimeLimit` or `"none"` to disable periodic reads. An application that registers no section gets the same default from `FileWatcher::new`.
 
@@ -76,6 +84,7 @@ Does every accepted change produce the appropriate typed update or restart locat
 - Pass — A rejected revision leaves the previous live values in effect, and repeating the same rejection reason is suppressed.
 - Pass — Two watch errors produce one Fact and a later edit can still take effect.
 - Pass — Watch registration fails, and a periodic read applies a subsequent edit.
+- Pass — The config file is missing during a periodic read, and the current values stay in effect.
 - Fail — Independent file reads in each plugin produce disagreeing views of one revision.
 
 ## Evidence
@@ -86,3 +95,5 @@ Does every accepted change produce the appropriate typed update or restart locat
 - **Tokio edit** (test). A watched file edit reaches the application as live and restart Facts. [Source](../../../../ganzir-config-live-tokio/tests/tokio.rs)
 - **Watch failure lifecycle** (test). The first failure and a later loss of the reload thread produce Facts between Started and Stopping. [Source](../../../../ganzir-config-live/src/file.rs)
 - **Polling interval** (test). The restart-only section defaults to 30 seconds, accepts a positive duration or `"none"`, and rejects zero. [Source](../../../../ganzir-config-live-tokio/src/tests.rs)
+- **Missing file during polling** (test). Moving a parent directory away keeps the current values until the replacement file settles. [Source](../../../../ganzir-config-live-tokio/src/tests.rs)
+- **Missing file after a watch event** (test). A filesystem event or lost-event notice can reload a missing file as an empty document. [Source](../../../../ganzir-config-live-tokio/src/tests.rs)
