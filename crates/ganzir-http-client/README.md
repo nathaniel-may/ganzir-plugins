@@ -12,8 +12,8 @@ Call web services from Ganzir logic through an HTTP client your application conf
 
 ```toml
 [dependencies]
-ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
-ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
 ```
 
 This builds an adapter and a Request for a service that needs no login. Add the adapter’s plugin to your app and issue the Request from a logic handler.

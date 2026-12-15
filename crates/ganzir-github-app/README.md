@@ -11,9 +11,9 @@ Act on GitHub as an installed App. Ask for a token for the repositories and perm
 
 ```toml
 [dependencies]
-ganzir-github-app = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
-ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
-ganzir-config = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+ganzir-github-app = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-config = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
 tokio = { version = "1", features = ["rt", "net", "time"] }
 ```
 

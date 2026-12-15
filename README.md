@@ -19,13 +19,13 @@ Depend on the crates you need through the repository's Git tag, for example:
 
 ```toml
 [dependencies]
-ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
-ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
 ```
 
 The config and log crates are first released here in `v0.5.0`.
 
-`v0.1.0` builds on Ganzir `v0.4.0`. Depend on the Ganzir crates at that tag too:
+`v0.5.0` builds on Ganzir `v0.4.0`. Depend on the Ganzir crates at that tag too:
 
 ```toml
 ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }

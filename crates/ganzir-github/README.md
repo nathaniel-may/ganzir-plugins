@@ -22,8 +22,8 @@ application's choice to refuse workflow changes.
 
 ```toml
 [dependencies]
-ganzir-github = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
-ganzir-github-pull-requests = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-github = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-github-pull-requests = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
 ```
 
 Create a read Request from a handle restricted to one repository. Install the matching `Github<ReadPullRequest>` plugin alongside HTTP and time to run it.
