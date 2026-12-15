@@ -46,10 +46,16 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      - name: Test serde features
+        run: cargo test -p ganzir-config-live -p ganzir-configurable --features serde
+
       - name: Docs
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
 
       - name: no_std build
-        run: cargo build --target thumbv7em-none-eabi -p ganzir-github -p ganzir-github-permissions -p ganzir-github-pull-requests -p ganzir-github-push -p ganzir-github-push-sim -p ganzir-http-client -p ganzir-suspend -p ganzir-suspend-sim
+        run: cargo build --target thumbv7em-none-eabi -p ganzir-github -p ganzir-github-permissions -p ganzir-github-pull-requests -p ganzir-github-push -p ganzir-github-push-sim -p ganzir-http-client -p ganzir-suspend -p ganzir-suspend-sim -p ganzir-configurable -p ganzir-config-live
+
+      - name: no_std build with serde
+        run: cargo build --target thumbv7em-none-eabi -p ganzir-configurable -p ganzir-config-live -p ganzir-log --features serde

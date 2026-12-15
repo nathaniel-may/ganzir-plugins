@@ -1,0 +1,41 @@
+[package]
+name = "ganzir-config"
+description = "Typed TOML bootstrap config and startup command references for Ganzir applications."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ganzir.workspace = true
+# `DriverDefaults`: each Ecosystem's defaults for the driver's settings.
+ganzir-run.workspace = true
+ganzir-configurable.workspace = true
+serde = { workspace = true, features = ["std"] }
+toml = { version = "1.2.1", default-features = false, features = ["std", "serde", "parse"] }
+serde_ignored = "0.1.14"
+serde_path_to_error = "0.1.20"
+tracing = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+# Its `ConfigRejected`, serialized too, to check a rejected reload's Fact
+# holds no value.
+ganzir-config-live = { workspace = true, features = ["serde"] }
+# `display` only for tests, to serialize the Fact; the library doesn't need it.
+toml = { version = "1.2.1", default-features = false, features = ["std", "serde", "display"] }
+ganzir-ecosystem-sim.workspace = true
+ganzir-ecosystem-tokio.workspace = true
+# To check that no serialized `FileChanges` or `RejectReason` holds a
+# command's output.
+serde_json.workspace = true
+
+# A `std` crate: it reads files, so the workspace's `no_std` lints don't
+# fit. It keeps the panic-freedom ones: every failure is a `LoadError`.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"

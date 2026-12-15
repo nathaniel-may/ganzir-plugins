@@ -1,0 +1,50 @@
+[package]
+name = "ganzir-log"
+description = "The Ganzir log Witness, deterministic renderer, and live level plugin."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-config"]
+
+[dependencies]
+# `serde` on the kernel encodes `Reply` as the `REPLY_TOKEN` newtype.
+ganzir = { workspace = true, features = ["serde"] }
+ganzir-run.workspace = true
+ganzir-configurable.workspace = true
+ganzir-config-live = { workspace = true, features = ["serde"] }
+ganzir-macros.workspace = true
+serde.workspace = true
+# `digest-over`'s SHA-256. `no_std`: no default features.
+sha2 = { version = "0.11", default-features = false }
+
+[dev-dependencies]
+ganzir-config-live-tokio.workspace = true
+ganzir-config-live-sim.workspace = true
+ganzir-sim.workspace = true
+ganzir-signal-sim.workspace = true
+serde_json.workspace = true
+tracing = { workspace = true, features = ["std"] }
+ganzir-log-sim.workspace = true
+ganzir-test.workspace = true
+ganzir-config.workspace = true
+ganzir-ecosystem-tokio.workspace = true
+ganzir-log-tokio.workspace = true
+ganzir-run = { workspace = true, features = ["random"] }
+ganzir-tokio.workspace = true
+ganzir-signal = { workspace = true, features = ["serde"] }
+ganzir-signal-tokio.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+# The snapshot tests render the time plugin's own Messages and Commands,
+# with real `Reply`s minted through `Outside`.
+ganzir-ecosystem-sim.workspace = true
+ganzir-time = { workspace = true, features = ["serde"] }
+ganzir-time-sim.workspace = true
+proptest = "1.12.0"
+# `tests/cost.rs` counts allocations per rendered line.
+stats_alloc = "0.1.10"
+
+[lints]
+workspace = true

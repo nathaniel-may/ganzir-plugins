@@ -1,0 +1,31 @@
+[package]
+name = "ganzir-log-sim"
+description = "In-memory log capture for Ganzir simulations."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ganzir-log.workspace = true
+ganzir-ecosystem-sim.workspace = true
+ganzir.workspace = true
+ganzir-log-tokio.workspace = true
+tracing = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+ganzir-config.workspace = true
+ganzir-config-live = { workspace = true, features = ["serde"] }
+ganzir-config-live-sim.workspace = true
+ganzir-macros.workspace = true
+ganzir-run.workspace = true
+ganzir-sim.workspace = true
+ganzir-signal = { workspace = true, features = ["serde"] }
+ganzir-signal-sim.workspace = true
+ganzir-time = { workspace = true, features = ["serde"] }
+ganzir-time-sim.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"

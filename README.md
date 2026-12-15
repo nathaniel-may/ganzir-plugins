@@ -4,6 +4,8 @@ Plugins for [Ganzir](https://github.com/nathaniel-may/ganzir) applications. Each
 
 | Plugin | What it does for an application | README |
 | --- | --- | --- |
+| Config | Loads the application's settings from a TOML file, takes secrets from commands, and reports edits while the application runs. | [`ganzir-config`](crates/ganzir-config/README.md) |
+| Log | Writes every Message, Command and adapter event as a readable line or as JSON. | [`ganzir-log`](crates/ganzir-log/README.md) |
 | HTTP client | Lets the application call web services: any method, headers and body, through an HTTP client you choose. | [`ganzir-http-client`](crates/ganzir-http-client/README.md) |
 | GitHub | Reads and changes pull requests on GitHub and pushes branches from git bundles. | [`ganzir-github`](crates/ganzir-github/README.md) |
 | GitHub App tokens | Lets the application act on GitHub as a GitHub App, with a token for each operation that allows only what that operation needs. | [`ganzir-github-app`](crates/ganzir-github-app/README.md) |
@@ -20,6 +22,8 @@ Depend on the crates you need through the repository's Git tag, for example:
 ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
 ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
 ```
+
+The config and log crates are first released here in `v0.5.0`.
 
 `v0.1.0` builds on Ganzir `v0.4.0`. Depend on the Ganzir crates at that tag too:
 
@@ -48,6 +52,7 @@ Report a security problem, or anything that should not be public, privately thro
 
 **Further reading.**
 
+- [Changelog](CHANGELOG.md)
 - [Glossary](docs/plugins/design-basis/glossary.md)
 - [Design basis](docs/plugins/design-basis/README.md)
 - [Contributing](CONTRIBUTING.md)

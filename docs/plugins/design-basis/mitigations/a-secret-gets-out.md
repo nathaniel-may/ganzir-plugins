@@ -1,7 +1,7 @@
 ---
 kind: mitigation
 parents: [harm-that-cannot-be-undone]
-related: [plugins-hide-what-they-are-told, ganzir-github-app/credentials-stay-out-of-output, ganzir-http-client/a-redirect-is-followed-by-a-new-request, ganzir-http-client/logins-are-named-in-messages, ganzir-http-client/shows-only-what-is-safe]
+related: [plugins-hide-what-they-are-told, ganzir-config/secrets-from-commands, ganzir-github-app/credentials-stay-out-of-output, ganzir-http-client/a-redirect-is-followed-by-a-new-request, ganzir-http-client/logins-are-named-in-messages, ganzir-http-client/shows-only-what-is-safe]
 evidence:
   - claim: an-http-refusal-hides-the-token
     tier: test
@@ -105,6 +105,29 @@ evidence:
   - claim: real-services-are-unchecked
     tier: none
     asserts: "Every test of ganzir-http-client uses a script or a local socket. No check has shown that a real service behaves as they do."
+  - claim: a-resolved-secret-never-prints
+    tier: test
+    at: crates/ganzir-config/src/secret_tests.rs::a_secrets_debug_is_a_redaction
+    asserts: "Debug of a secret that ganzir-config resolved prints a placeholder."
+  - claim: a-failed-secret-command-hides-its-output
+    tier: test
+    at: crates/ganzir-config/src/secret_tests.rs::a_failing_reference_gives_its_status_and_none_of_its_output
+    asserts: "When the command that prints a secret fails, the error names the command and its status, and Display and Debug hold nothing it wrote to stdout or stderr."
+  - claim: a-refused-secret-is-not-quoted
+    tier: test
+    at: crates/ganzir-config/src/secret_tests.rs::output_its_type_rejects_gets_a_fixed_error_without_the_value
+    asserts: "When a secret's type refuses the command's output with an error that repeats it, Display and Debug of the error ganzir-config gives leave the output out."
+  - claim: a-rejected-reload-holds-no-value
+    tier: test
+    at: crates/ganzir-config/src/secret_tests.rs::a_reload_rejected_by_an_echoing_deserializer_carries_no_value
+    asserts: "When a field's own error repeats what the file holds, the ConfigRejected Fact leaves it out, in Display, in Debug and serialized."
+  - claim: a-misplaced-array-or-table-is-not-quoted
+    tier: test
+    at: crates/ganzir-config/src/typed/tests.rs::an_array_or_table_where_text_belongs_is_not_quoted_in_the_error
+    asserts: "An array or a table where ganzir-config expects text gives a startup error that names the key, and neither Display nor Debug holds what was inside."
+  - claim: a-secret-in-an-ordinary-setting-is-quoted
+    tier: none
+    asserts: "ganzir-config quotes a rejected ordinary value in its startup error and in the warning it logs when it rejects a reload, so a secret written there instead of as a SecretRef can be shown. No check warns about it."
 ---
 
 # A secret gets out
@@ -117,7 +140,7 @@ Covers what a plugin prints, records or reports, and where it sends a login. A s
 
 A service can repeat a login in its error message. A networking library can write one to its log, and a redirect can carry one to a stranger's server. Whoever finds it can act as the application until it stops working, and nobody can take back what was read.
 
-`ganzir-github-app`, the adapters of `ganzir-http-client` and `ganzir-github-push-tokio` hold logins. `ganzir-suspend` is given none.
+`ganzir-github-app`, the adapters of `ganzir-http-client` and `ganzir-github-push-tokio` hold logins. `ganzir-suspend` is given none. `ganzir-config` runs the commands that print an application's secrets, and holds each one until the application takes it. `ganzir-log` is given none, and writes the Messages and Commands it sees, so a secret in one would reach the log.
 
 ## Coverage
 
@@ -147,6 +170,13 @@ In `ganzir-github-push-tokio`:
 In the GitHub HTTP operation plugin:
 
 - The HTTP operation plugin retains the original response body for interpreting the service answer. Its typed refusal diagnostics apply the login type’s hiding rule, and the HTTP response representation records metadata.
+
+In `ganzir-config`:
+
+- The config holds [the command that prints a secret](../../../../crates/ganzir-config/docs/design-basis/product/secrets-from-commands.md), never the secret. A resolved secret prints a placeholder and can't be cloned or serialized.
+- An error from resolving a secret names the command and leaves out everything it printed.
+- The Fact that reports a rejected reload holds locations, and no values.
+- A startup error may quote an ordinary setting, so that a person can fix it. A secret written there instead of as a command isn't protected.
 
 ## Test
 
@@ -186,3 +216,9 @@ Is there a way for a login to leave the application, other than by the applicati
 - **Marking a header is unchecked** (none). The bundled client of ganzir-http-client marks the headers that a login adds, so that a library that logs headers hides them. No test fails if it stops.
 - **HTTP/2 logs are unchecked** (none). The log tests of ganzir-http-client speak HTTP/1.1. Nothing shows what its bundled client logs over HTTP/2.
 - **Real services are unchecked** (none). Every test of ganzir-http-client uses a script or a local socket. No check has shown that a real service behaves as they do.
+- **A resolved secret never prints** (test). Debug of a secret that ganzir-config resolved prints a placeholder. [Source](../../../../crates/ganzir-config/src/secret_tests.rs)
+- **A failed secret command hides its output** (test). When the command that prints a secret fails, the error names the command and its status, and Display and Debug hold nothing it wrote to stdout or stderr. [Source](../../../../crates/ganzir-config/src/secret_tests.rs)
+- **A refused secret is not quoted** (test). When a secret's type refuses the command's output with an error that repeats it, Display and Debug of the error ganzir-config gives leave the output out. [Source](../../../../crates/ganzir-config/src/secret_tests.rs)
+- **A rejected reload holds no value** (test). When a field's own error repeats what the file holds, the ConfigRejected Fact leaves it out, in Display, in Debug and serialized. [Source](../../../../crates/ganzir-config/src/secret_tests.rs)
+- **A misplaced array or table is not quoted** (test). An array or a table where ganzir-config expects text gives a startup error that names the key, and neither Display nor Debug holds what was inside. [Source](../../../../crates/ganzir-config/src/typed/tests.rs)
+- **A secret in an ordinary setting is quoted** (none). ganzir-config quotes a rejected ordinary value in its startup error and in the warning it logs when it rejects a reload, so a secret written there instead of as a SecretRef can be shown. No check warns about it.

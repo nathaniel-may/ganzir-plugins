@@ -2,4 +2,14 @@ disallowed-methods = [
     { path = "std::os::unix::fs::PermissionsExt::from_mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
     { path = "std::os::unix::fs::PermissionsExt::set_mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
     { path = "std::os::unix::fs::OpenOptionsExt::mode", reason = "Use ganzir_exec_file::write_executable to avoid the ETXTBSY race when writing executables." },
+    { path = "tracing_subscriber::layer::Layer::with_filter", reason = "Per-layer filtering in tracing-subscriber is incorrect and slow: nested events bypass filters (tokio-rs/tracing#2448, root cause in issuecomment-3487333752), the fix was abandoned because correct invalidation regressed performance (#2704), and more open bugs follow from it (#2519, #2927, #1629, #2207, #2396). Filter by level in the log's own layer (`[log] level`, `file-level`)." },
+    { path = "tracing_subscriber::filter::EnvFilter::from_default_env", allow-invalid = true, reason = "The log level comes from `[log] level` and `file-level`. `RUST_LOG` is never read." },
+    { path = "tracing_subscriber::filter::EnvFilter::try_from_default_env", allow-invalid = true, reason = "The log level comes from `[log] level` and `file-level`. `RUST_LOG` is never read." },
+    { path = "tracing_subscriber::filter::EnvFilter::from_env", allow-invalid = true, reason = "The log level comes from `[log] level` and `file-level`. `RUST_LOG` is never read." },
+    { path = "tracing_subscriber::filter::EnvFilter::try_from_env", allow-invalid = true, reason = "The log level comes from `[log] level` and `file-level`. `RUST_LOG` is never read." },
+]
+
+disallowed-types = [
+    { path = "tracing_subscriber::filter::Filtered", reason = "Per-layer filtering in tracing-subscriber is incorrect and slow: nested events bypass filters (tokio-rs/tracing#2448, root cause in issuecomment-3487333752), the fix was abandoned because correct invalidation regressed performance (#2704), and more open bugs follow from it (#2519, #2927, #1629, #2207, #2396). Filter by level in the log's own layer (`[log] level`, `file-level`)." },
+    { path = "tracing_subscriber::reload::Layer", reason = "Per-layer filtering in tracing-subscriber is incorrect and slow: nested events bypass filters (tokio-rs/tracing#2448, root cause in issuecomment-3487333752), the fix was abandoned because correct invalidation regressed performance (#2704), and more open bugs follow from it (#2519, #2927, #1629, #2207, #2396). Filter by level in the log's own layer (`[log] level`, `file-level`)." },
 ]

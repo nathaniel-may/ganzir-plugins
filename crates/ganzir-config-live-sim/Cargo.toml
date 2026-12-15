@@ -1,0 +1,21 @@
+[package]
+name = "ganzir-config-live-sim"
+description = "Simulation Adapter for scripted Ganzir config file revisions."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ganzir.workspace = true
+ganzir-ecosystem-sim.workspace = true
+ganzir-config.workspace = true
+ganzir-config-live.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dev-dependencies]
+ganzir-macros.workspace = true
+ganzir-sim.workspace = true
+ganzir-test.workspace = true

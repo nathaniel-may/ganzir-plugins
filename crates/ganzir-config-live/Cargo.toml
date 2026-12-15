@@ -1,0 +1,29 @@
+[package]
+name = "ganzir-config-live"
+description = "The Ganzir plugin that reports configuration file edits as Facts."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[package.metadata.design-basis]
+uses = ["ganzir-config"]
+
+[features]
+serde = ["dep:serde", "ganzir/serde", "ganzir-configurable/serde"]
+
+[dependencies]
+ganzir-macros.workspace = true
+ganzir.workspace = true
+serde = { workspace = true, optional = true }
+ganzir-configurable.workspace = true
+
+[dev-dependencies]
+ganzir-config.workspace = true
+ganzir-ecosystem-sim.workspace = true
+# Unit tests deliver to private handlers with `deliver`/`Seed`.
+ganzir-test.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true
