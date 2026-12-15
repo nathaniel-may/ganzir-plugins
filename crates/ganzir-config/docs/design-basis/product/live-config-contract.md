@@ -19,9 +19,13 @@ evidence:
     tier: test
     at: crates/ganzir-config-live-tokio/tests/tokio.rs::edits_to_the_file_become_facts
     asserts: "A file edit delivers typed live values and a restart-only notice."
+  - claim: watch-failure-lifecycle
+    tier: test
+    at: crates/ganzir-config-live/src/file.rs::watch_failures_are_reported_once_only_while_watching
+    asserts: "Only the first watch failure during Running produces a Fact, even if a revision succeeds later."
 ---
 
-# Live config reports accepted changes and typed rejections
+# Live config reports changes, rejections and watch failures
 
 ## Scope
 
@@ -35,15 +39,19 @@ Each instance of `P` can receive every `LiveConfig<P>` Fact. The receiving plugi
 
 A rejected revision preserves the baseline and effective live values. The plugin issues `ConfigRejected` once for each distinct typed reason until a revision loads successfully.
 
+The config plugin publishes `ConfigWatchDegraded` for the first watch failure between Started and Stopping. Its typed reason identifies a failed watch registration, a failed reload thread start, a running watch error or a reload panic. The last accepted values remain in effect. Handle the Fact to tell operators that edits may need an instance restart. A running watch can still deliver edits after an error. A notification that the watched directory moved or was removed counts as a watch error. [Watch failure coverage](../../../../../docs/plugins/design-basis/mitigations/live-config-stays-off.md)
+
 ## Not promised
 
 - The timing or count of filesystem events that the Tokio Adapter groups into one reload.
 - The Adapter's Command and Outcome payloads.
-- Successful filesystem watch registration. The Tokio Adapter logs a registration failure, and [the application isn't told in its own code](../../../../../docs/plugins/design-basis/mitigations/live-config-stays-off.md).
+- Successful watch registration or automatic recovery after a watch failure.
+- Detection of changes the filesystem backend reports neither as events nor as errors.
+- A Fact for a reload panic in a Tokio build with `panic = "abort"`. The process aborts before the Adapter can report the failure.
 
 ## Stability
 
-The public Facts, section routing and rejection behavior are part of the protocol. Applications can choose a different Adapter per Ecosystem.
+The public Facts, section routing, rejection behavior and first watch failure notice are part of the protocol. Applications can choose a different Adapter per Ecosystem.
 
 ## Rejected
 
@@ -51,11 +59,12 @@ One watcher per configurable plugin duplicates file reads and file-wide reports.
 
 ## Test
 
-Does every accepted change produce the appropriate typed update or restart location, and does a rejected revision preserve the previous baseline? Losing the baseline or applying a partial revision fails.
+Does every accepted change produce the appropriate typed update or restart location, does a rejected revision preserve the previous baseline, and does the first watch failure reach the application between Started and Stopping? Losing the baseline, applying a partial revision or reporting a watch failure only in logs fails.
 
 ## Cases
 
 - Pass — A rejected revision leaves the previous live values in effect, and repeating the same rejection reason is suppressed.
+- Pass — Two watch errors produce one Fact and a later edit can still take effect.
 - Fail — Independent file reads in each plugin produce disagreeing views of one revision.
 
 ## Evidence
@@ -64,3 +73,4 @@ Does every accepted change produce the appropriate typed update or restart locat
 - **Distinct rejection** (test). A successful revision clears suppression of repeated reasons. [Source](../../../../ganzir-config-live/src/file.rs)
 - **Watch lifecycle** (test). Started and Stopping bound when file changes can be reported. [Source](../../../../ganzir-config-live/src/file.rs)
 - **Tokio edit** (test). A watched file edit reaches the application as live and restart Facts. [Source](../../../../ganzir-config-live-tokio/tests/tokio.rs)
+- **Watch failure lifecycle** (test). Only the first watch failure between Started and Stopping produces a Fact. [Source](../../../../ganzir-config-live/src/file.rs)

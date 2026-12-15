@@ -16,7 +16,8 @@ use ganzir_config::{
     typed::{TypedLoader, section},
 };
 use ganzir_config_live::{
-    ConfigRejected, FileLogic, FileOutcome, LiveConfig, Publish, TakesEffectOnRestart, file_plugin,
+    ConfigRejected, ConfigWatchDegraded, FileLogic, FileOutcome, LiveConfig, Publish,
+    TakesEffectOnRestart, file_plugin,
 };
 use ganzir_config_live_tokio::FileWatcher;
 use ganzir_ecosystem_tokio::Tokio;
@@ -62,6 +63,7 @@ ganzir_macros::messages! {
         LiveConfig(LiveConfig<Log>),
         TakesEffectOnRestart(TakesEffectOnRestart),
         ConfigRejected(ConfigRejected),
+        ConfigWatchDegraded(ConfigWatchDegraded),
         FileOutcome(FileOutcome<Update>),
     }
 }
@@ -128,6 +130,13 @@ impl Witness<Msg> for Seen {
     fn commanded<C: core::fmt::Debug>(&mut self, _: PluginId, _: &C) {}
     fn delivered(&mut self, env: &Envelope<Msg>) {
         let msg = &env.msg;
+        assert!(
+            !matches!(
+                msg,
+                Msg::ConfigWatchDegraded(_) | Msg::FileOutcome(FileOutcome::WatchFailed { .. })
+            ),
+            "edits and normal shutdown must leave the watch healthy: {msg:?}"
+        );
         if Contains::<FileOutcome<Update>>::project(msg).is_some() && !self.watching {
             self.watching = true;
             let _ = self.steps.send(Step::Watching);

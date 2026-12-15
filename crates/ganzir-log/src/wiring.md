@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use ganzir_config::typed::{TypedLoader, section};
-use ganzir_config_live::{ConfigRejected, FileLogic, FileOutcome, LiveConfig, Publish, TakesEffectOnRestart, file_plugin};
+use ganzir_config_live::{ConfigRejected, ConfigWatchDegraded, FileLogic, FileOutcome, LiveConfig, Publish, TakesEffectOnRestart, file_plugin};
 use ganzir_config_live_tokio::FileWatcher;
 use ganzir_ecosystem_tokio::Tokio;
 use ganzir::{App, Out};
@@ -30,6 +30,7 @@ ganzir_macros::messages! {
         FileOutcome(FileOutcome<Update>),
         LiveConfig(LiveConfig<Log>),
         ConfigRejected(ConfigRejected),
+        ConfigWatchDegraded(ConfigWatchDegraded),
         TakesEffectOnRestart(TakesEffectOnRestart),
         LogLevelsApplied(LogLevelsApplied),
     }

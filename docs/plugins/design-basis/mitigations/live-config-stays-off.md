@@ -3,46 +3,58 @@ kind: mitigation
 parents: [work-that-stops-or-slows]
 related: [ganzir-config/live-config-contract]
 evidence:
-  - claim: an-unwatchable-file-leaves-it-off
+  - claim: watch-start-failure
     tier: test
-    at: crates/ganzir-config-live-tokio/src/lib.rs::an_unwatchable_path_leaves_live_config_off
-    asserts: "When the file's directory can't be watched, the Tokio adapter keeps no watch and starts no reload thread."
-  - claim: a-failed-thread-leaves-it-off
+    at: crates/ganzir-config-live-tokio/src/tests.rs::an_unwatchable_path_reports_the_failure
+    asserts: "A file whose directory cannot be watched produces a ConfigWatchDegraded Fact with reason WatchStartFailed."
+  - claim: thread-start-failure
     tier: test
-    at: crates/ganzir-config-live-tokio/src/lib.rs::a_failed_reload_thread_leaves_live_config_off
-    asserts: "When the reload thread can't start, the Tokio adapter keeps no watch."
-  - claim: the-application-is-not-told
-    tier: none
-    asserts: "No Message says that the watch failed to start or failed later. The Tokio adapter only logs it, and a panic that ends the reload thread isn't logged by the adapter at all."
+    at: crates/ganzir-config-live-tokio/src/tests.rs::a_failed_reload_thread_reports_the_failure
+    asserts: "A failed reload thread spawn produces a ConfigWatchDegraded Fact with reason ReloadThreadStartFailed."
+  - claim: reload-panic
+    tier: test
+    at: crates/ganzir-config-live-tokio/src/tests.rs::a_reload_panic_reports_the_failure
+    asserts: "A deserializer panic produces a ConfigWatchDegraded Fact with reason ReloadPanicked while the reload thread unwinds."
+  - claim: running-watch-error
+    tier: test
+    at: crates/ganzir-config-live-tokio/src/tests.rs::a_watch_error_reports_the_failure_and_later_edits_apply
+    asserts: "Two watch errors produce one ConfigWatchDegraded Fact with reason WatchError and a later edit still applies."
+
+  - claim: watched-directory-replaced
+    tier: test
+    at: crates/ganzir-config-live-tokio/src/tests.rs::replacing_the_watched_directory_reports_the_failure
+    asserts: "On Linux, removing or moving the watched directory and recreating it produces a ConfigWatchDegraded Fact with reason WatchError."
 ---
 
 # Live config stays off
 
 ## Scope
 
-Covers the Tokio adapter of `ganzir-config-live` when it can't watch the config file or start the thread that reads it again, when a running watch reports an error, and when the application's own code panics during a reload. A file that can be read but is rejected is outside it: `ConfigRejected` reports that.
+Covers the Tokio Adapter when it cannot register the watch or start the reload thread, when a running watch reports an error, and when a panic ends the reload thread. `ConfigRejected` covers rejected revisions.
 
 ## Risk
 
-The application keeps running on the last values it accepted, which are the ones it started with if the watch never began, and later edits to the file may do nothing. Its code can't tell a file that nobody edited from one that nobody is watching.
+The application keeps its last accepted values, and later edits may stop taking effect.
 
 ## Coverage
 
-**Missing.** The adapter writes a warning when the watch or the thread can't start, and an error when a running watch fails. A panic during a reload, such as one in a field's deserializer, ends the reload thread, and the adapter logs nothing about the edits that follow. The [risk budget](../risk-budget.md#work-that-stops-or-slows) doesn't count a log line, because an application can't act on one.
+**Present.** The adapter logs each failure. The config plugin publishes the first reason as a typed `ConfigWatchDegraded` Fact while watching. The application can tell operators that edits may need an instance restart. A running watch can still deliver edits after an error. A notification that the watched directory moved or was removed is reported as a watch error.
 
-The crate came from Ganzir with this behavior, and telling the application needs a new typed Message, which changes its API. Until one exists, a maintainer-approved [exception](../exceptions.md#live-config-can-stop-unannounced) covers the gap.
+A reload panic is reported as the thread unwinds. With `panic = "abort"`, the process exits before it can report the failure.
 
 ## Test
 
-When edits to the config file stop reaching the application, does it learn so in its own code? No fails.
+Does the first watch or reload thread failure reach the application as a typed Fact while it is Running? A failure that only shows up in a log fails.
 
 ## Cases
 
-- Pass — The watch can't start, a Message says so, and the application tells the person that edits need a restart.
-- Fail — The watch can't start, the log has a warning, and the application goes on saying that edits apply at once.
+- Pass — The watch cannot start, and the application handles `ConfigWatchDegraded` by telling the operator that edits need a restart.
+- Fail — The watch cannot start, and the application continues telling operators that edits apply at once.
 
 ## Evidence
 
-- **An unwatchable file leaves it off** (test). When the file's directory can't be watched, the Tokio adapter keeps no watch and starts no reload thread. [Source](../../../../crates/ganzir-config-live-tokio/src/lib.rs)
-- **A failed thread leaves it off** (test). When the reload thread can't start, the Tokio adapter keeps no watch. [Source](../../../../crates/ganzir-config-live-tokio/src/lib.rs)
-- **The application is not told** (none). No Message says that the watch failed to start or failed later. The Tokio adapter only logs it, and a panic that ends the reload thread isn't logged by the adapter at all.
+- **Watch registration failure** (test). A file whose directory cannot be watched produces a ConfigWatchDegraded Fact with reason WatchStartFailed. [Source](../../../../crates/ganzir-config-live-tokio/src/tests.rs)
+- **Thread startup failure** (test). A failed reload thread spawn produces a ConfigWatchDegraded Fact with reason ReloadThreadStartFailed. [Source](../../../../crates/ganzir-config-live-tokio/src/tests.rs)
+- **Reload panic** (test). A deserializer panic produces a ConfigWatchDegraded Fact with reason ReloadPanicked while the reload thread unwinds. [Source](../../../../crates/ganzir-config-live-tokio/src/tests.rs)
+- **Running watch errors** (test). Two watch errors produce one ConfigWatchDegraded Fact with reason WatchError and a later edit still applies. [Source](../../../../crates/ganzir-config-live-tokio/src/tests.rs)
+- **Watched directory replaced** (test). On Linux, removing or moving the watched directory and recreating it produces a ConfigWatchDegraded Fact with reason WatchError. [Source](../../../../crates/ganzir-config-live-tokio/src/tests.rs)

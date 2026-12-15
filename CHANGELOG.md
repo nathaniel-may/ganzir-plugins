@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Applications using the live-config plugin must add `ConfigWatchDegraded` to their `messages!` enum. The Fact carries a typed reason when later edits may require an instance restart. Custom live-config Adapters now construct revision Outcomes with `FileOutcome::Revision`.
+
 ## [0.5.0] - 2026-12-15
 
 This release moves from 0.1.0 to 0.5.0 so the crates imported from Ganzir `v0.4.0` keep rising in version.
@@ -20,4 +24,4 @@ This release moves from 0.1.0 to 0.5.0 so the crates imported from Ganzir `v0.4.
 
 ### Known limitations
 
-- With `ganzir-config-live-tokio`, edits can stop taking effect if the config file watch fails to start or fails while running, or if the reload thread fails to start or exits. The application keeps its last accepted values and receives no Message about the failure. If the watch or reload thread fails to start, restart the application to try again. [Live config exception](docs/plugins/design-basis/exceptions.md#live-config-can-stop-unannounced)
+- With `ganzir-config-live-tokio`, edits can stop taking effect if the config file watch fails to start or fails while running, or if the reload thread fails to start or exits. The application keeps its last accepted values and receives no Message about the failure. If the watch or reload thread fails to start, restart the application to try again.

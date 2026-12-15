@@ -38,8 +38,9 @@ use std::time::Duration;
 use ganzir::Adapter;
 use ganzir_config::Document;
 use ganzir_config::typed::{BoundFile, Routes};
-use ganzir_config_live::{ConfigCommand, FileOutcome};
-use ganzir_ecosystem_tokio::{Tokio, TokioCx};
+use ganzir_config_live::{ConfigCommand, ConfigWatchFailure, FileOutcome};
+use ganzir_ecosystem_tokio::{Reporter, Tokio, TokioCx};
+use notify::event::{ModifyKind, RenameMode};
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 
 /// The quiet period after relevant filesystem events before a reload.
@@ -55,13 +56,18 @@ pub const SETTLE: Duration = Duration::from_millis(100);
 /// burst of relevant events settles for [`SETTLE`]. A reload that
 /// rejects the file reports a typed [`FileOutcome`].
 ///
-/// A panic in the application's code during a reload, such as a field's
-/// deserializer or a live update's constructor, ends the reload thread
-/// with no Outcome. Later edits are then ignored, and the values last
-/// accepted stay in effect. If watch registration or reload thread
-/// startup fails, the Adapter warns and the application keeps its startup
-/// values. Restart the application to try again. [`ConfigCommand::Unwatch`]
-/// stops watching.
+/// The Adapter logs watch and reload thread failures, and the plugin publishes
+/// [`ConfigWatchDegraded`](ganzir_config_live::ConfigWatchDegraded) for the first
+/// one. Tell operators that later edits may need an instance restart. A watch
+/// error can be followed by successful reloads. A notification that the watched
+/// directory moved or was removed counts as a watch error. A reload panic
+/// ends the reload thread after reporting the failure during unwinding.
+/// [`ConfigCommand::Unwatch`] stops watching.
+///
+/// # Abort
+///
+/// With `panic = "abort"`, a reload panic aborts the process before the
+/// Adapter can report the failure.
 pub struct FileWatcher<R: Routes> {
     directory: DirectoryWatch,
     file: Option<BoundFile<Tokio, R>>,
@@ -110,27 +116,69 @@ where
     type Ecosystem = Tokio;
     type Command = ConfigCommand;
     type Outcome = FileOutcome<R::Update>;
-    /// Starts or stops the filesystem watch and reports each reload to the runtime.
-    ///
-    /// On failure to start watching, warns and leaves the startup values in effect.
+    /// Starts or stops the filesystem watch and reports revisions and failures.
     fn execute(&mut self, cmd: ConfigCommand, cx: &mut TokioCx<Self::Outcome>) {
         match cmd {
-            ConfigCommand::Watch => {
-                if let Some(mut file) = self.file.take() {
-                    let reporter = cx.reporter();
-                    self.directory.start(move |path, rx| {
-                        thread::Builder::new().spawn(move || {
-                            reload_on_change(rx, || {
-                                reporter
-                                    .report(FileOutcome(file.reload(Document::read(Some(&path)))));
-                            });
-                        })
-                    });
-                }
-            }
+            ConfigCommand::Watch => self.start(cx, register_watch, |work| {
+                thread::Builder::new().spawn(work)
+            }),
             ConfigCommand::Unwatch => self.directory.stop(),
         }
     }
+}
+
+type WatchEvent = Box<dyn FnMut(notify::Result<notify::Event>) + Send>;
+type ReloadWork = Box<dyn FnOnce() + Send>;
+
+impl<R> FileWatcher<R>
+where
+    R: Routes + Send + 'static,
+    R::Snapshot: Send + 'static,
+    R::Update: Clone + std::fmt::Debug + Eq + Send + 'static,
+{
+    fn start(
+        &mut self,
+        cx: &TokioCx<FileOutcome<R::Update>>,
+        register: impl FnOnce(&Path, WatchEvent) -> notify::Result<RecommendedWatcher>,
+        spawn: impl FnOnce(ReloadWork) -> io::Result<JoinHandle<()>>,
+    ) {
+        let Some(mut file) = self.file.take() else {
+            return;
+        };
+        let reporter = cx.reporter();
+        let reload_reporter = reporter.clone();
+        self.directory.start(register, reporter, move |path, rx| {
+            spawn(Box::new(move || {
+                let _panic = ReportReloadPanic(&reload_reporter);
+                reload_on_change(rx, || {
+                    reload_reporter.report(FileOutcome::Revision(
+                        file.reload(Document::read(Some(&path))),
+                    ));
+                });
+            }))
+        });
+    }
+}
+
+struct ReportReloadPanic<'a, U>(&'a Reporter<FileOutcome<U>>);
+
+impl<U> Drop for ReportReloadPanic<'_, U> {
+    fn drop(&mut self) {
+        if thread::panicking() {
+            tracing::error!(
+                "the config reload thread panicked; restart the application to reload edits"
+            );
+            self.0.report(FileOutcome::WatchFailed {
+                reason: ConfigWatchFailure::ReloadPanicked,
+            });
+        }
+    }
+}
+
+fn register_watch(path: &Path, event: WatchEvent) -> notify::Result<RecommendedWatcher> {
+    let mut watcher = notify::recommended_watcher(event)?;
+    watcher.watch(path, RecursiveMode::NonRecursive)?;
+    Ok(watcher)
 }
 
 struct DirectoryWatch {
@@ -146,33 +194,70 @@ impl DirectoryWatch {
         }
     }
 
-    fn start(
+    fn start<U: 'static>(
         &mut self,
+        register: impl FnOnce(&Path, WatchEvent) -> notify::Result<RecommendedWatcher>,
+        reporter: Reporter<FileOutcome<U>>,
         spawn: impl FnOnce(PathBuf, mpsc::Receiver<()>) -> io::Result<JoinHandle<()>>,
     ) {
-        // The watcher only signals. The reload thread waits for the file
-        // to settle so the blocking read stays off the runtime's workers.
+        // The reload thread groups events and reads the file off the runtime's workers.
         let (tx, rx) = mpsc::channel();
         let path = self.path.clone();
-        let watched =
-            notify::recommended_watcher(move |event: notify::Result<notify::Event>| match event {
-                Ok(event) if concerns(&event, &path) => drop(tx.send(())),
-                Ok(_) => {}
-                Err(e) => {
-                    tracing::error!(error = %e, "watching the config file failed")
-                }
-            })
-            .and_then(|mut watcher| {
-                watcher.watch(directory(&self.path), RecursiveMode::NonRecursive)?;
-                Ok(watcher)
+        let watch_reporter = reporter.clone();
+        let watched = std::path::absolute(directory(&self.path))
+            .map_err(notify::Error::io)
+            .and_then(|directory| {
+                let watched_directory = directory.clone();
+                let canonical_directory = directory.canonicalize().ok();
+                register(
+                    &directory,
+                    Box::new(move |event| {
+                        match event {
+                            Ok(event)
+                                if lost_directory(
+                                    &event,
+                                    &watched_directory,
+                                    canonical_directory.as_deref(),
+                                ) =>
+                            {
+                                tracing::error!(
+                                    path = %watched_directory.display(),
+                                    "the config directory was moved or removed"
+                                );
+                            }
+                            Ok(event) => {
+                                if concerns(&event, &path) {
+                                    let _ = tx.send(());
+                                }
+                                return;
+                            }
+                            Err(e) => {
+                                tracing::error!(error = %e, "watching the config file failed");
+                            }
+                        }
+                        watch_reporter.report(FileOutcome::WatchFailed {
+                            reason: ConfigWatchFailure::WatchError,
+                        });
+                    }),
+                )
             });
-        match watched {
+        let reason = match watched {
             Ok(watcher) => match spawn(self.path.clone(), rx) {
-                Ok(_) => self.watcher = Some(watcher),
-                Err(error) => self.warn_start_failure("start the reload thread", error),
+                Ok(_) => {
+                    self.watcher = Some(watcher);
+                    return;
+                }
+                Err(error) => {
+                    self.warn_start_failure("start the reload thread", error);
+                    ConfigWatchFailure::ReloadThreadStartFailed
+                }
             },
-            Err(error) => self.warn_start_failure("watch the config file", error),
-        }
+            Err(error) => {
+                self.warn_start_failure("watch the config file", error);
+                ConfigWatchFailure::WatchStartFailed
+            }
+        };
+        reporter.report(FileOutcome::WatchFailed { reason });
     }
 
     fn warn_start_failure(&self, action: &str, error: impl std::fmt::Display) {
@@ -213,6 +298,18 @@ fn directory(path: &Path) -> &Path {
     }
 }
 
+// Some backends announce loss of the directory watch as a filesystem event.
+fn lost_directory(event: &notify::Event, directory: &Path, canonical: Option<&Path>) -> bool {
+    let is_directory = |path: &PathBuf| path == directory || canonical == Some(path.as_path());
+    match event.kind {
+        EventKind::Remove(_) => event.paths.iter().any(is_directory),
+        EventKind::Modify(ModifyKind::Name(
+            RenameMode::From | RenameMode::Both | RenameMode::Any,
+        )) => event.paths.first().is_some_and(is_directory),
+        _ => false,
+    }
+}
+
 /// Whether `event` may have changed the file at `path`: its contents, or
 /// whether it exists. Access alone changes nothing.
 fn concerns(event: &notify::Event, path: &Path) -> bool {
@@ -224,35 +321,4 @@ fn concerns(event: &notify::Event, path: &Path) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn an_unwatchable_path_leaves_live_config_off() {
-        let path = std::env::current_exe()
-            .unwrap()
-            .join("missing")
-            .join("app.toml");
-        let mut directory = DirectoryWatch::new(path);
-
-        directory.start(|_, _| panic!("reload thread started without a watch"));
-
-        assert!(directory.watcher.is_none());
-    }
-
-    #[test]
-    fn a_failed_reload_thread_leaves_live_config_off() {
-        let path = std::env::temp_dir().join("app.toml");
-        let mut directory = DirectoryWatch::new(path.clone());
-        let mut watch_registered = false;
-
-        directory.start(|watched_path, _| {
-            assert_eq!(watched_path, path);
-            watch_registered = true;
-            Err(io::Error::other("injected thread spawn failure"))
-        });
-
-        assert!(watch_registered);
-        assert!(directory.watcher.is_none());
-    }
-}
+mod tests;

@@ -6,7 +6,7 @@ Give your application a settings file. Each plugin declares its own typed sectio
 | --- | --- | --- |
 | `ganzir-config` | The TOML loader, and the commands that print secrets and derived values. | No |
 | `ganzir-configurable` | `config_section!` and the types a plugin declares its settings with. | Yes |
-| `ganzir-config-live` | The plugin that reports edits to the file as Facts. | Yes |
+| `ganzir-config-live` | The plugin that reports file edits and watch failures as Facts. | Yes |
 | `ganzir-config-live-tokio` | Tokio adapter that watches the file. | No |
 | `ganzir-config-live-sim` | Scripted edits on virtual time. | No |
 
@@ -51,9 +51,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - [How secrets stay out of the config](docs/design-basis/product/secrets-from-commands.md)
 - [What an edit does while running](docs/design-basis/product/live-config-contract.md)
 
+Applications using live config must include `ConfigWatchDegraded` in `messages!`. Handle the Fact to tell operators that edits may require an instance restart. The last accepted values stay in effect, and a watch error may still be followed by successful reloads. The Tokio Adapter logs the failure and reports a reload panic during unwinding. A build with `panic = "abort"` aborts before that report.
+
 ## Test without the real service
 
-Load settings from text with `Document::parse`, as above. To test edits while running, use `SimFile` from `ganzir-config-live-sim` in place of the Tokio adapter and script the revisions on virtual time.
+Load settings from text with `Document::parse`, as above. To test edits while running, use `SimFile` from `ganzir-config-live-sim` in place of the Tokio adapter and script the revisions on virtual time. Use `SimFile::with_watch_failure` to test the application’s response at a chosen time.
 
 ## Further reading
 

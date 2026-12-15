@@ -6,13 +6,16 @@
 //! assembled file. Add one instance per watched file.
 //!
 //! Implement [`Publish`] for the application's update type. List each live
-//! Fact, [`TakesEffectOnRestart`], [`ConfigRejected`] and [`FileOutcome`]
+//! Fact, [`TakesEffectOnRestart`], [`ConfigRejected`], [`ConfigWatchDegraded`]
+//! and [`FileOutcome`]
 //! in [`messages!`](ganzir_macros::messages). The plugin sends [`ConfigCommand::Watch`]
 //! on [`Started`](ganzir::Started) and [`ConfigCommand::Unwatch`] on
 //! [`Stopping`](ganzir::Stopping). A successful revision yields each
 //! changed section's complete live values and each changed restart-only
 //! key's location. A rejected revision leaves the previous values in
 //! effect. Each distinct rejection is sent once until a revision succeeds.
+//! Handle [`ConfigWatchDegraded`] to tell operators that edits may need an
+//! instance restart.
 //!
 //! # Examples
 //!
@@ -219,7 +222,35 @@ pub struct ConfigRejected {
     pub reason: RejectReason,
 }
 
-ganzir_macros::fact!(TakesEffectOnRestart, ConfigRejected);
+/// Reports that future config edits may require an instance restart.
+///
+/// The last accepted values stay in effect. Later revisions can still arrive
+/// after [`ConfigWatchFailure::WatchError`]. Each config plugin instance
+/// publishes its first failure between Started and Stopping.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct ConfigWatchDegraded {
+    /// The failure that made live delivery unreliable.
+    pub reason: ConfigWatchFailure,
+}
+
+/// Identifies why live config edits may no longer reach the application.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub enum ConfigWatchFailure {
+    /// The filesystem watch could not be registered.
+    WatchStartFailed,
+    /// The reload thread could not start.
+    ReloadThreadStartFailed,
+    /// The running watch reported an error and may still deliver later events.
+    ///
+    /// This includes a notification that the watched directory moved or was removed.
+    WatchError,
+    /// A panic during a reload terminated the reload thread.
+    ReloadPanicked,
+}
+
+ganzir_macros::fact!(TakesEffectOnRestart, ConfigRejected, ConfigWatchDegraded);
 
 /// Starts or stops the Adapter's file watch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
