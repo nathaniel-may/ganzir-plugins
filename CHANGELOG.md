@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-The next release is 0.5.0. It skips from 0.1.0 so that the versions of the crates that came from Ganzir 0.4.0 keep rising.
+## [0.5.0] - 2026-12-15
+
+This release moves from 0.1.0 to 0.5.0 so the crates imported from Ganzir `v0.4.0` keep rising in version.
 
 ### Added
 
@@ -15,3 +17,7 @@ The next release is 0.5.0. It skips from 0.1.0 so that the versions of the crate
 ### Breaking changes
 
 - `ganzir-github-app` and `ganzir-http-client-tokio` take `ganzir-config` from this repository. An application that passes them a `Secret` from Ganzir's copy of `ganzir-config` stops compiling, because the two are different types. Depend on every config and log crate from this repository, at the same tag as the other plugins.
+
+### Known limitations
+
+- With `ganzir-config-live-tokio`, edits can stop taking effect if the config file watch fails to start or fails while running, or if the reload thread fails to start or exits. The application keeps its last accepted values and receives no Message about the failure. If the watch or reload thread fails to start, restart the application to try again. [Live config exception](docs/plugins/design-basis/exceptions.md#live-config-can-stop-unannounced)

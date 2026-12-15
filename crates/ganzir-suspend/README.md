@@ -11,7 +11,7 @@ Bring your application to a quiet state before suspending it. Plugins can finish
 
 ```toml
 [dependencies]
-ganzir-suspend = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.1.0" }
+ganzir-suspend = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
 ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
 ```
 
