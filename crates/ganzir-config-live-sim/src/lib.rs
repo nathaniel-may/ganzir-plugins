@@ -2,7 +2,9 @@
 //!
 //! Give [`SimFile::new`] a startup revision and the edits to replay, then
 //! pair it with [`file_plugin`](ganzir_config_live::file_plugin). The
-//! Adapter reads the scripted text in memory and never opens a file.
+//! Adapter reads the scripted text in memory and never opens a file. Use
+//! [`SimFile::with_watch_failure`] to test how the application responds to
+//! [`ConfigWatchDegraded`](ganzir_config_live::ConfigWatchDegraded).
 //!
 //! # Examples
 //!
@@ -12,7 +14,7 @@
 //! use ganzir::App;
 //! # use ganzir::Out;
 //! use ganzir_config::{config_section, typed::{TypedLoader, restart_only}};
-//! # use ganzir_config_live::{ConfigRejected, FileLogic, FileOutcome, Publish, TakesEffectOnRestart};
+//! # use ganzir_config_live::{ConfigRejected, ConfigWatchDegraded, FileLogic, FileOutcome, Publish, TakesEffectOnRestart};
 //! use ganzir_config_live_sim::SimFile;
 //! use ganzir_ecosystem_sim::{Sim, VirtualTime};
 //! use ganzir_sim::{Recorder, SimConfig};
@@ -25,6 +27,7 @@
 //! # ganzir_macros::messages! {
 //! #     enum Msg {
 //! #         ConfigRejected(ConfigRejected),
+//! #         ConfigWatchDegraded(ConfigWatchDegraded),
 //! #         FileOutcome(FileOutcome<()>),
 //! #         TakesEffectOnRestart(TakesEffectOnRestart),
 //! #     }
@@ -52,28 +55,29 @@
 use ganzir::Adapter;
 use ganzir_config::Document;
 use ganzir_config::typed::{BoundFile, Routes};
-use ganzir_config_live::{ConfigCommand, FileOutcome};
+use ganzir_config_live::{ConfigCommand, ConfigWatchFailure, FileOutcome};
 use ganzir_ecosystem_sim::{Sim, SimCx, VirtualTime};
 
 /// Schedules reload Outcomes for scripted config edits on the simulation's virtual timeline.
 ///
 /// On [`ConfigCommand::Watch`], compares revisions in timestamp order
 /// against the latest accepted revision. Equal timestamps keep input
-/// order. The config logic ignores any Outcomes delivered after it
-/// stops watching.
+/// order, and a watch failure is scheduled before edits with its timestamp.
+/// The config logic ignores any Outcomes delivered after it stops watching.
 ///
 /// # Panics
 ///
 /// Propagates any panic in the application's code during
 /// [`BoundFile::reload`], such as one in a section's default, a field's
 /// deserializer, the comparison of typed values or a live update's
-/// constructor. Every scripted revision is loaded while handling
-/// [`ConfigCommand::Watch`], so the panic surfaces when the watch
-/// starts, before any Outcome is delivered, even if the edit that
-/// causes it is due later.
+/// constructor. [`ConfigCommand::Watch`] loads the revisions that remain
+/// after applying any [scripted failure](Self::with_watch_failure). A panic
+/// from one of those revisions surfaces when the watch starts, before any
+/// Outcome is delivered, even if the edit is due later.
 pub struct SimFile<R: Routes> {
     file: BoundFile<Sim, R>,
     edits: Vec<(VirtualTime, Option<String>)>,
+    failure: Option<(VirtualTime, ConfigWatchFailure)>,
 }
 
 impl<R: Routes> SimFile<R> {
@@ -116,7 +120,32 @@ impl<R: Routes> SimFile<R> {
         Self {
             file,
             edits: edits.into_iter().collect(),
+            failure: None,
         }
+    }
+
+    /// Scripts a watch failure at `at`, replacing any previously scripted failure.
+    ///
+    /// [`ConfigWatchFailure::WatchError`] leaves the edits scheduled. Other
+    /// failures discard edits at or after `at`. A failure already due
+    /// arrives when watching starts.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ganzir_config_live::ConfigWatchFailure;
+    /// use ganzir_ecosystem_sim::VirtualTime;
+    /// # use ganzir_config::typed::Routes;
+    /// # use ganzir_config_live_sim::SimFile;
+    /// # fn demo<R: Routes>(adapter: SimFile<R>) {
+    /// let adapter = adapter.with_watch_failure(VirtualTime(2000), ConfigWatchFailure::WatchError);
+    /// # let _ = adapter;
+    /// # }
+    /// ```
+    #[must_use]
+    pub fn with_watch_failure(mut self, at: VirtualTime, reason: ConfigWatchFailure) -> Self {
+        self.failure = Some((at, reason));
+        self
     }
 }
 
@@ -131,10 +160,24 @@ where
 
     fn execute(&mut self, cmd: ConfigCommand, cx: &mut SimCx<Self::Outcome>) {
         if cmd == ConfigCommand::Watch {
+            let mut failure = self.failure.take();
+            if let Some((at, reason)) = failure
+                && reason != ConfigWatchFailure::WatchError
+            {
+                self.edits.retain(|(edit_at, _)| *edit_at < at);
+            }
             self.edits.sort_by_key(|(at, _)| *at);
             for (at, text) in self.edits.drain(..) {
+                if let Some((failure_at, reason)) =
+                    failure.take_if(|(failure_at, _)| *failure_at <= at)
+                {
+                    cx.schedule_at(failure_at, FileOutcome::WatchFailed { reason });
+                }
                 let document = Document::parse(text.as_deref());
-                cx.schedule_at(at, FileOutcome(self.file.reload(document)));
+                cx.schedule_at(at, FileOutcome::Revision(self.file.reload(document)));
+            }
+            if let Some((at, reason)) = failure {
+                cx.schedule_at(at, FileOutcome::WatchFailed { reason });
             }
         }
     }

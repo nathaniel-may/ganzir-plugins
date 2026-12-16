@@ -1,4 +1,4 @@
-//! Broadcasts typed updates from a single watcher after the whole file is accepted.
+//! Publishes typed config Facts from one file watcher.
 
 use alloc::borrow::Cow;
 use alloc::vec::Vec;
@@ -11,19 +11,23 @@ use ganzir::{
 };
 use ganzir_configurable::FileChanges;
 
-use crate::{ConfigCommand, ConfigRejected, RejectReason, TakesEffectOnRestart};
+use crate::{
+    ConfigCommand, ConfigRejected, ConfigWatchDegraded, ConfigWatchFailure, RejectReason,
+    TakesEffectOnRestart,
+};
 
-/// Carries an Adapter's reload result to the config plugin.
-///
-/// When the plugin is watching, an accepted revision clears rejection
-/// suppression and publishes its changes. A rejected revision can yield
-/// [`ConfigRejected`] without changing the effective config.
+/// Carries a config revision or watch failure from an Adapter to the logic.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize))]
-pub struct FileOutcome<U>(
-    /// Typed changes from the last accepted revision or the reason this edit was rejected.
-    pub Result<FileChanges<U>, RejectReason>,
-);
+#[cfg_attr(feature = "serde", derive(serde::Serialize), serde(untagged))]
+pub enum FileOutcome<U> {
+    /// Typed changes from the last accepted revision or the reason it was rejected.
+    Revision(Result<FileChanges<U>, RejectReason>),
+    /// A failure that may prevent later edits from reaching the application.
+    WatchFailed {
+        /// The failure, without filesystem diagnostics.
+        reason: ConfigWatchFailure,
+    },
+}
 
 impl<U: Clone + Debug + Eq + 'static> Message for FileOutcome<U> {
     const NAME: &'static str = "ConfigFileOutcome";
@@ -41,7 +45,7 @@ impl<U: Clone + Debug + Eq + 'static> Outcome for FileOutcome<U> {}
 /// ```
 /// use ganzir::Out;
 /// use ganzir_config_live::{FileLogic, LiveConfig, Publish};
-/// # use ganzir_config_live::{ConfigRejected, FileOutcome, TakesEffectOnRestart};
+/// # use ganzir_config_live::{ConfigRejected, ConfigWatchDegraded, FileOutcome, TakesEffectOnRestart};
 /// # use ganzir_configurable::{Configurable, LiveConfigurable};
 /// # #[derive(Debug)]
 /// # struct Mirror;
@@ -52,6 +56,7 @@ impl<U: Clone + Debug + Eq + 'static> Outcome for FileOutcome<U> {}
 /// #         Live(LiveConfig<Mirror>),
 /// #         File(FileOutcome<Update>),
 /// #         Rejected(ConfigRejected),
+/// #         WatchDegraded(ConfigWatchDegraded),
 /// #         Restart(TakesEffectOnRestart),
 /// #     }
 /// # }
@@ -92,13 +97,14 @@ where
     (FileLogic::default(), adapter)
 }
 
-/// Sends config Facts for revisions reported by one file watcher.
+/// Sends config Facts for revisions and failures reported by one file watcher.
 ///
 /// Use [`file_plugin`] to pair this logic with its Adapter. The plugin
 /// processes Outcomes from [`Started`] until [`Stopping`].
 #[derive(Debug)]
 pub struct FileLogic<U> {
     watching: bool,
+    reported_failure: Option<ConfigWatchFailure>,
     rejected: Vec<RejectReason>,
     update: PhantomData<fn() -> U>,
 }
@@ -107,6 +113,7 @@ impl<U> Default for FileLogic<U> {
     fn default() -> Self {
         Self {
             watching: false,
+            reported_failure: None,
             rejected: Vec::new(),
             update: PhantomData,
         }
@@ -126,13 +133,14 @@ where
     U: Publish<M>,
     M: Messages
         + Contains<FileOutcome<U>>
+        + Contains<ConfigWatchDegraded>
         + Contains<ConfigRejected>
         + Contains<TakesEffectOnRestart>,
 {
     fn wire(w: &mut Wiring<Self, M>) {
         w.on(Self::on_started)
             .on(Self::on_stopping)
-            .on(Self::on_edit);
+            .on(Self::on_outcome);
     }
 }
 
@@ -147,15 +155,41 @@ impl<U: Clone + Debug + Eq + 'static> FileLogic<U> {
         out.command(ConfigCommand::Unwatch);
     }
 
-    fn on_edit<M>(&mut self, edit: &FileOutcome<U>, out: &mut Out<M, Self>)
+    fn on_outcome<M>(&mut self, outcome: &FileOutcome<U>, out: &mut Out<M, Self>)
     where
         U: Publish<M>,
-        M: Messages + Contains<ConfigRejected> + Contains<TakesEffectOnRestart>,
+        M: Messages
+            + Contains<ConfigRejected>
+            + Contains<ConfigWatchDegraded>
+            + Contains<TakesEffectOnRestart>,
     {
         if !self.watching {
             return;
         }
-        match &edit.0 {
+        match outcome {
+            FileOutcome::WatchFailed { reason } => {
+                let should_report = match self.reported_failure {
+                    None => true,
+                    Some(previous) => !ends_reloading(previous) && ends_reloading(*reason),
+                };
+                if should_report {
+                    self.reported_failure = Some(*reason);
+                    out.send(ConfigWatchDegraded { reason: *reason });
+                }
+            }
+            FileOutcome::Revision(result) => self.publish_revision(result, out),
+        }
+    }
+
+    fn publish_revision<M>(
+        &mut self,
+        result: &Result<FileChanges<U>, RejectReason>,
+        out: &mut Out<M, Self>,
+    ) where
+        U: Publish<M>,
+        M: Messages + Contains<ConfigRejected> + Contains<TakesEffectOnRestart>,
+    {
+        match result {
             Ok(changes) => {
                 self.rejected.clear();
                 for update in &changes.live {
@@ -179,6 +213,13 @@ impl<U: Clone + Debug + Eq + 'static> FileLogic<U> {
     }
 }
 
+fn ends_reloading(reason: ConfigWatchFailure) -> bool {
+    matches!(
+        reason,
+        ConfigWatchFailure::ReloadThreadStartFailed | ConfigWatchFailure::ReloadPanicked
+    )
+}
+
 #[cfg(test)]
 #[allow(clippy::expect_used, reason = "tests")]
 mod tests {
@@ -190,6 +231,7 @@ mod tests {
         enum Msg {
             FileOutcome(FileOutcome<()>),
             ConfigRejected(ConfigRejected),
+            ConfigWatchDegraded(ConfigWatchDegraded),
             TakesEffectOnRestart(TakesEffectOnRestart),
         }
     }
@@ -202,7 +244,7 @@ mod tests {
         logic: &mut FileLogic<()>,
         result: Result<FileChanges<()>, RejectReason>,
     ) -> Vec<Msg> {
-        deliver(logic, Msg::FileOutcome(FileOutcome(result)))
+        deliver(logic, Msg::FileOutcome(FileOutcome::Revision(result)))
             .expect("wired")
             .sent()
             .cloned()
@@ -237,6 +279,53 @@ mod tests {
         let mut changes = FileChanges::empty();
         changes.restart.push(("log".into(), "file".into()));
         assert!(reported(&mut logic, Ok(changes)).is_empty());
+    }
+
+    #[test]
+    fn watch_failures_are_reported_once_per_severity_while_watching() {
+        let mut logic = FileLogic::default();
+        let failure = |reason| Msg::FileOutcome(FileOutcome::WatchFailed { reason });
+
+        let early =
+            deliver(&mut logic, failure(ConfigWatchFailure::WatchStartFailed)).expect("wired");
+        assert_eq!(early.sent().count(), 0);
+
+        deliver(&mut logic, Msg::Started(Started)).expect("wired");
+        let first = deliver(&mut logic, failure(ConfigWatchFailure::WatchError)).expect("wired");
+        assert!(
+            first
+                .sent()
+                .eq([&Msg::ConfigWatchDegraded(ConfigWatchDegraded {
+                    reason: ConfigWatchFailure::WatchError,
+                })])
+        );
+        assert!(reported(&mut logic, Ok(FileChanges::empty())).is_empty());
+        let repeated =
+            deliver(&mut logic, failure(ConfigWatchFailure::WatchStartFailed)).expect("wired");
+        assert_eq!(repeated.sent().count(), 0);
+
+        let terminal =
+            deliver(&mut logic, failure(ConfigWatchFailure::ReloadPanicked)).expect("wired");
+        assert!(
+            terminal
+                .sent()
+                .eq([&Msg::ConfigWatchDegraded(ConfigWatchDegraded {
+                    reason: ConfigWatchFailure::ReloadPanicked,
+                })])
+        );
+        for reason in [
+            ConfigWatchFailure::WatchError,
+            ConfigWatchFailure::ReloadPanicked,
+        ] {
+            let later = deliver(&mut logic, failure(reason)).expect("wired");
+            assert_eq!(later.sent().count(), 0);
+        }
+
+        let mut logic = FileLogic::default();
+        deliver(&mut logic, Msg::Started(Started)).expect("wired");
+        deliver(&mut logic, Msg::Stopping(Stopping)).expect("wired");
+        let late = deliver(&mut logic, failure(ConfigWatchFailure::WatchError)).expect("wired");
+        assert_eq!(late.sent().count(), 0);
     }
 
     #[test]

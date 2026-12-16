@@ -12,7 +12,8 @@ ganzir-ecosystem-tokio.workspace = true
 ganzir-config.workspace = true
 ganzir-config-live.workspace = true
 tracing = { workspace = true, features = ["std"] }
-# Event-driven watching: edits are rare, so polling would be wasted work.
+serde.workspace = true
+# Events pick up ordinary saves promptly. Periodic reads cover edits the watch misses.
 notify = "8.2.2"
 
 [lints.rust]

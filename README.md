@@ -4,7 +4,7 @@ Plugins for [Ganzir](https://github.com/nathaniel-may/ganzir) applications. Each
 
 | Plugin | What it does for an application | README |
 | --- | --- | --- |
-| Config | Loads the application's settings from a TOML file, takes secrets from commands, and reports edits while the application runs. | [`ganzir-config`](crates/ganzir-config/README.md) |
+| Config | Loads the application's settings from a TOML file, takes secrets from commands, and reports edits and watch failures while the application runs. | [`ganzir-config`](crates/ganzir-config/README.md) |
 | Log | Writes every Message, Command and adapter event as a readable line or as JSON. | [`ganzir-log`](crates/ganzir-log/README.md) |
 | HTTP client | Lets the application call web services: any method, headers and body, through an HTTP client you choose. | [`ganzir-http-client`](crates/ganzir-http-client/README.md) |
 | GitHub | Reads and changes pull requests on GitHub and pushes branches from git bundles. | [`ganzir-github`](crates/ganzir-github/README.md) |
@@ -30,6 +30,8 @@ The config and log crates are first released here in `v0.5.0`.
 ```toml
 ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
 ```
+
+Applications with live config can handle `ConfigWatchDegraded` using its reason and the polling setting. The Tokio Adapter re-reads the config path every 30 seconds by default, including after a watch failure. With polling disabled or the reload thread stopped, edits may require a restart. [Live config contract](crates/ganzir-config/docs/design-basis/product/live-config-contract.md)
 
 ## Design basis
 

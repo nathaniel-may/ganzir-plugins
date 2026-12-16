@@ -13,7 +13,8 @@ use ganzir::{
 };
 use ganzir_config::typed::{BoundFile, Declared, Section, Snapshot, TypedLoader, plugin, section};
 use ganzir_config_live::{
-    ConfigRejected, FileLogic, FileOutcome, LiveConfig, Publish, TakesEffectOnRestart, file_plugin,
+    ConfigRejected, ConfigWatchDegraded, FileLogic, FileOutcome, LiveConfig, Publish,
+    TakesEffectOnRestart, file_plugin,
 };
 use ganzir_config_live_sim::SimFile;
 use ganzir_ecosystem_sim::{Sim, SimCx, VirtualTime};
@@ -45,6 +46,7 @@ ganzir_macros::messages! {
         FileOutcome(FileOutcome<Update>),
         LiveConfig(LiveConfig<Log>),
         ConfigRejected(ConfigRejected),
+        ConfigWatchDegraded(ConfigWatchDegraded),
         TakesEffectOnRestart(TakesEffectOnRestart),
         LogLevelsApplied(LogLevelsApplied),
         SignalOutcome(SignalOutcome),
