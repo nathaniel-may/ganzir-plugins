@@ -19,16 +19,16 @@ Depend on the crates you need through the repository's Git tag, for example:
 
 ```toml
 [dependencies]
-ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
 ```
 
 The config and log crates are first released here in `v0.5.0`.
 
-`v0.5.0` builds on Ganzir `v0.4.0`. Depend on the Ganzir crates at that tag too:
+ganzir-plugins `v0.6.0` builds on Ganzir `v0.5.0`. The two repositories version their releases independently. Use the same Ganzir version throughout your application.
 
 ```toml
-ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
 ```
 
 Applications with live config can handle `ConfigWatchDegraded` using its reason and the polling setting. The Tokio Adapter re-reads the config path every 30 seconds by default, including after a watch failure. With polling disabled or the reload thread stopped, edits may require a restart. [Live config contract](crates/ganzir-config/docs/design-basis/product/live-config-contract.md)

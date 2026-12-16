@@ -12,8 +12,8 @@ Call web services from Ganzir logic through an HTTP client your application conf
 
 ```toml
 [dependencies]
-ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-http-client = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-http-client-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
 ```
 
 This builds an adapter and a Request for a service that needs no login. Add the adapter’s plugin to your app and issue the Request from a logic handler.
@@ -46,4 +46,4 @@ Use [`ganzir-http-client-sim`](../ganzir-http-client-sim/README.md) in place of 
 
 - Rustdoc with `cargo doc --open -p ganzir-http-client`.
 - [Design basis](docs/design-basis/).
-- [Complete Tokio application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.5.0/crates/ganzir-http-client-tokio/examples/tokio.rs).
+- [Complete Tokio application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.6.0/crates/ganzir-http-client-tokio/examples/tokio.rs).

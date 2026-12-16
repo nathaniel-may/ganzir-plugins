@@ -22,8 +22,8 @@ application's choice to refuse workflow changes.
 
 ```toml
 [dependencies]
-ganzir-github = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-github-pull-requests = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-github = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-github-pull-requests = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
 ```
 
 Create a read Request from a handle restricted to one repository. Install the matching `Github<ReadPullRequest>` plugin alongside HTTP and time to run it.
@@ -59,4 +59,4 @@ Keep your operation plugins and check rule. Use [`ganzir-github-sim`](../ganzir-
 
 - Rustdoc with `cargo doc --open -p ganzir-github`.
 - [Design basis](docs/design-basis/README.md).
-- [Complete read, wait, and merge application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.5.0/crates/ganzir-github-tokio/src/merge.md).
+- [Complete read, wait, and merge application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.6.0/crates/ganzir-github-tokio/src/merge.md).

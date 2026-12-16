@@ -16,8 +16,8 @@ These crates are first released here in `v0.5.0`.
 
 ```toml
 [dependencies]
-ganzir-config = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-ecosystem-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+ganzir-config = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-ecosystem-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
 ```
 
 Declare a plugin's settings, then load them in `main` before you build the application.

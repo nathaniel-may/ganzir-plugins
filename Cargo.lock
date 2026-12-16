@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-config"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config-live",
@@ -446,7 +446,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-config-live"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -459,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-config-live-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-config-live-tokio"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-configurable"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "proptest",
  "serde",
@@ -522,14 +522,14 @@ dependencies = [
 
 [[package]]
 name = "ganzir-exec-file"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "ganzir-github"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-github-permissions",
@@ -546,7 +546,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-app"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir-config",
  "ganzir-github-app",
@@ -566,14 +566,14 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-permissions"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "ganzir-github-pull-requests"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-github",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-push"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-github",
@@ -598,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-push-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -612,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-push-tokio"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-github-tokio"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-http-client"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "serde",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-http-client-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -708,7 +708,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-http-client-tokio"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "futures-util",
  "ganzir",
@@ -736,7 +736,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-log"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-log-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-log-tokio"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-config",
@@ -881,7 +881,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-suspend"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "ganzir-suspend-sim"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -1564,7 +1564,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plugins-live-check"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "clap",

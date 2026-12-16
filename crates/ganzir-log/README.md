@@ -14,11 +14,11 @@ These crates are first released here in `v0.5.0`.
 
 ```toml
 [dependencies]
-ganzir-log = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-log-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
+ganzir-log = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-log-tokio = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
 ```
 
-[The wiring example](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.5.0/crates/ganzir-log/src/wiring.md) is a complete `main`: it loads the log's settings, installs the log and passes a `LogWitness` to the Tokio runtime. It also needs the config crates from this repository, `serde`, `tokio`, and Ganzir's `ganzir`, `ganzir-ecosystem-tokio`, `ganzir-macros`, `ganzir-run` (with its `random` feature), `ganzir-signal` (with its `serde` feature), `ganzir-signal-tokio` and `ganzir-tokio`. Every Message and Command type needs `serde::Serialize`.
+[The wiring example](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.6.0/crates/ganzir-log/src/wiring.md) is a complete `main`: it loads the log's settings, installs the log and passes a `LogWitness` to the Tokio runtime. It also needs the config crates from this repository, `serde`, `tokio`, and Ganzir's `ganzir`, `ganzir-ecosystem-tokio`, `ganzir-macros`, `ganzir-run` (with its `random` feature), `ganzir-signal` (with its `serde` feature), `ganzir-signal-tokio` and `ganzir-tokio`. Every Message and Command type needs `serde::Serialize`.
 
 ## What you can rely on
 

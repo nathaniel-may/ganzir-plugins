@@ -11,8 +11,8 @@ Bring your application to a quiet state before suspending it. Plugins can finish
 
 ```toml
 [dependencies]
-ganzir-suspend = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.5.0" }
-ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+ganzir-suspend = { git = "https://github.com/nathaniel-may/ganzir-plugins", tag = "v0.6.0" }
+ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
 ```
 
 Add this logic alongside the time plugin and include the `SuspendMessages` in your application’s Message enum.
