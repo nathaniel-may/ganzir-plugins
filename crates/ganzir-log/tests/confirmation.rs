@@ -1,7 +1,7 @@
 //! A confirmation's line: its own kind and glyph, and `of` naming the Fact
 //! it confirms.
 // design-basis:ganzir-log/log-format
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/fact-confirmation.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/fact-confirmation.md
 #![allow(clippy::expect_used, reason = "tests")]
 
 extern crate alloc;

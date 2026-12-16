@@ -56,23 +56,23 @@ These rules keep a published plugin composable: applications combine it with plu
 - Read [when `stopped` and `detached` are valid][one-terminal-answer] before reporting either. Reporting one where it isn't stops the instance with `Miswired::NotCanceled`.
 - Write the `Stopping` handler knowing that Starting completed but `Started` may never have arrived: a shutdown request [never interrupts Starting][holds-gate-phases], but it does skip Running. An instance that passes its Starting deadline exits without Stopping.
 
-[ganzir-glossary]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/glossary.md
-[replace-a-component]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/stories/replace-a-component.md
-[plugin-isolation]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-isolation.md
-[outcomes-re-enter]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/architecture/outcomes-re-enter.md
-[order-independence]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#order-independence
-[message-enum]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/architecture/message-enum-written-out.md
-[plugin-names]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
+[ganzir-glossary]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/glossary.md
+[replace-a-component]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/stories/replace-a-component.md
+[plugin-isolation]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-isolation.md
+[outcomes-re-enter]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/architecture/outcomes-re-enter.md
+[order-independence]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/principles.md#order-independence
+[message-enum]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/architecture/message-enum-written-out.md
+[plugin-names]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-names.md
 [config-file]: crates/ganzir-config/docs/design-basis/product/config-file.md
 [live-config]: crates/ganzir-config/docs/design-basis/product/live-config-contract.md
 [secrets-from-commands]: crates/ganzir-config/docs/design-basis/product/secrets-from-commands.md
-[instance-id]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/instance-id.md
-[pure-logic]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#pure-logic
-[plugin-preflight]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-preflight.md
-[simulation-replay]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/simulation-replay.md
-[request-correlation]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/request-lifecycle.md#request-correlation
-[one-terminal-answer]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/request-lifecycle.md#one-terminal-answer
-[holds-gate-phases]: https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/holds-gate-phases.md
+[instance-id]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/instance-id.md
+[pure-logic]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/principles.md#pure-logic
+[plugin-preflight]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-preflight.md
+[simulation-replay]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/simulation-replay.md
+[request-correlation]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/request-lifecycle.md#request-correlation
+[one-terminal-answer]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/request-lifecycle.md#one-terminal-answer
+[holds-gate-phases]: https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/holds-gate-phases.md
 
 ## Rust
 

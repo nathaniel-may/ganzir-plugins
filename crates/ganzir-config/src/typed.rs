@@ -81,8 +81,8 @@
 
 // design-basis:ganzir-config/config-file, design-basis:ganzir-config/config-contract
 // design-basis:ganzir-config/secrets-from-commands
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/instance-id.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-names.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/instance-id.md
 
 use std::collections::BTreeSet;
 use std::fmt::{self, Debug};

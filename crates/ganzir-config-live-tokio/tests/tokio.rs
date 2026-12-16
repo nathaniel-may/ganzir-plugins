@@ -24,7 +24,7 @@ use ganzir_ecosystem_tokio::Tokio;
 use ganzir_run::{InstanceId, RunStart, RunWitness};
 use ganzir_time::{TimeIs, TimeOutcome, TimerFired, TimerRequested, When};
 use ganzir_time_tokio::TokioTime;
-use ganzir_tokio::{TokioConfig, run};
+use ganzir_tokio::{MultiThread, TokioConfig, run};
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
@@ -124,7 +124,7 @@ impl RunWitness<Msg> for Seen {
 }
 impl Witness<Msg> for Seen {
     // Tokio runs in plugin order, so it never makes a choice:
-    // https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/architecture/choice-points.md
+    // https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/architecture/choice-points.md
     fn chose(&mut self, _: &ChoicePoint<'_>, _: usize) {}
     fn started(&mut self, _: &Start<'_>) {}
     fn commanded<C: core::fmt::Debug>(&mut self, _: PluginId, _: &C) {}
@@ -237,7 +237,7 @@ fn edits_to_the_file_become_facts() {
         watching: false,
     };
     let result = run(
-        rt,
+        MultiThread::try_from(rt).expect("multi-thread runtime"),
         app,
         TokioConfig::default(),
         &cfg,

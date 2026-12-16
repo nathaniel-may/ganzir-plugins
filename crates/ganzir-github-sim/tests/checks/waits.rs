@@ -416,9 +416,13 @@ fn a_limit_ends_the_wait_with_what_the_last_look_found() {
 }
 
 /// Times that cover each step of a wait: each call of a look, and the rest after it.
+///
+/// The first is 1 ms. A shutdown due at once can stop the application before
+/// it reaches Running, so no wait would begin.
 fn moments() -> impl Iterator<Item = u64> {
     (0..250)
         .step_by(5)
+        .map(|at: u64| at.max(1))
         .chain([SECOND, INTERVAL - 1])
         .chain((INTERVAL..INTERVAL + 400).step_by(20))
 }

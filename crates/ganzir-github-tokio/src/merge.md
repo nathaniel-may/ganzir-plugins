@@ -244,11 +244,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .build()
         .map_err(|report| format!("{report:?}"))?;
 
-    let runtime = tokio::runtime::Builder::new_current_thread()
+    let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
     ganzir_tokio::run(
-        runtime,
+        ganzir_tokio::MultiThread::try_from(runtime)?,
         app,
         Default::default(),
         &(),

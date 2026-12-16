@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Breaking changes
 
+- The plugins build on Ganzir `v0.5.0`. Move every Ganzir crate in your application to `v0.5.0`, and follow its changelog. `ganzir_tokio::run` takes a multi-thread runtime, wrapped with `ganzir_tokio::MultiThread::try_from(runtime)?`.
 - Applications using the live-config plugin must add `ConfigWatchDegraded` to their `messages!` enum. The Fact carries a typed reason for the first failure and for a later failure that ends reloading. Custom live-config Adapters now construct revision Outcomes with `FileOutcome::Revision`.
 
 ## [0.5.0] - 2026-12-15

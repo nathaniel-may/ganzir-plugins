@@ -74,6 +74,15 @@ fn runtime() -> Result<tokio::runtime::Runtime> {
         .map_err(|_| "could not start Tokio".into())
 }
 
+fn operation_runtime() -> Result<ganzir_tokio::MultiThread> {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .ok()
+        .and_then(|runtime| runtime.try_into().ok())
+        .ok_or_else(|| "could not start Tokio".into())
+}
+
 enum Verdict {
     Pass(String),
     Fail(String),

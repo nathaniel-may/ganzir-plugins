@@ -157,8 +157,8 @@
 //! [`typed::restart_only`] for sections declared without live keys.
 //!
 // design-basis:ganzir-config/config-file, design-basis:ganzir-config/secrets-from-commands
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/instance-id.md
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/instance-id.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-names.md
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 #![deny(dead_code)]

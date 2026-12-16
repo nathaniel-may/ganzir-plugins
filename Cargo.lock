@@ -420,8 +420,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "serde",
 ]
@@ -501,8 +501,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-ecosystem-sim"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-run",
@@ -511,8 +511,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-ecosystem-tokio"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-run",
@@ -812,24 +812,24 @@ dependencies = [
 
 [[package]]
 name = "ganzir-macros"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
 ]
 
 [[package]]
 name = "ganzir-requests"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
 ]
 
 [[package]]
 name = "ganzir-run"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "getrandom 0.4.4",
@@ -838,8 +838,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-signal"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-macros",
@@ -848,8 +848,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-signal-sim"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -858,8 +858,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-signal-tokio"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-tokio",
@@ -870,8 +870,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-sim"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -911,8 +911,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-test"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -921,8 +921,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-time"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-macros",
@@ -932,8 +932,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-time-sim"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-sim",
@@ -942,8 +942,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-time-tokio"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-tokio",
@@ -953,8 +953,8 @@ dependencies = [
 
 [[package]]
 name = "ganzir-tokio"
-version = "0.4.0"
-source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.4.0#d45ce97a8ebca03040f77b4287b83e3cd419eeae"
+version = "0.5.0"
+source = "git+https://github.com/nathaniel-may/ganzir?tag=v0.5.0#92d4ee942fd40cb8df7e0b33f7420179a49b2463"
 dependencies = [
  "ganzir",
  "ganzir-ecosystem-tokio",

@@ -140,7 +140,7 @@ fn execute_with(
         answers: answers.clone(),
     });
     let result = ganzir_tokio::run(
-        rt,
+        ganzir_tokio::MultiThread::try_from(rt).expect("multi-thread runtime"),
         app.build().expect("valid wiring"),
         Default::default(),
         &(),
@@ -496,7 +496,7 @@ fn a_write_waiting_for_client_capacity_can_be_stopped() {
             canceled: canceled.clone(),
         });
     let result = ganzir_tokio::run(
-        runtime(),
+        ganzir_tokio::MultiThread::try_from(runtime()).expect("multi-thread runtime"),
         app.build().expect("valid wiring"),
         Default::default(),
         &(),

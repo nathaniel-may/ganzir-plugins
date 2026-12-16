@@ -20,7 +20,7 @@ use ganzir_http_client_tokio::Reqwest;
 use ganzir_run::{InstanceId, NoWitness};
 use ganzir_time::{TimeIs, TimeOutcome, TimerFired, TimerRequested};
 
-use crate::{Result, runtime};
+use crate::{Result, operation_runtime};
 
 pub(crate) struct Adapters {
     pub(crate) tokens: Arc<dyn TokenSource>,
@@ -114,7 +114,7 @@ pub(crate) trait LiveOperation: Allowable {
 macro_rules! run {
     ($app:expr, $response:expr) => {{
         let _ = ganzir_tokio::run(
-            runtime()?,
+            operation_runtime()?,
             $app,
             Default::default(),
             &(),

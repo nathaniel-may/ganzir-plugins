@@ -21,7 +21,7 @@ Covers bootstrap config staging with the `ganzir-config` loader.
 
 ## Decision
 
-The application loads bootstrap config before Building and gives each plugin its typed startup config and initial live values through its constructor. The loader builds complete `DriverSettings` from Ecosystem defaults and supplied overrides. The application passes the effective bootstrap config to the runtime for its Witness to [record](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/stories/record-and-replay.md). Load errors surface before the instance runs.
+The application loads bootstrap config before Building and gives each plugin its typed startup config and initial live values through its constructor. The loader builds complete `DriverSettings` from Ecosystem defaults and supplied overrides. The application passes the effective bootstrap config to the runtime for its Witness to [record](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/stories/record-and-replay.md). Load errors surface before the instance runs.
 
 ## Not promised
 

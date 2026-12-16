@@ -492,12 +492,13 @@ impl World {
             ))
             .build()
             .expect("valid wiring");
-        let runtime = tokio::runtime::Builder::new_current_thread()
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
             .enable_all()
             .build()
             .unwrap();
         let ended = ganzir_tokio::run(
-            runtime,
+            ganzir_tokio::MultiThread::try_from(runtime).expect("multi-thread runtime"),
             app,
             Default::default(),
             &(),

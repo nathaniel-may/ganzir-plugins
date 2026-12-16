@@ -79,7 +79,7 @@ TIME LEVEL SEQ CAUSE PLUGIN GLYPH NAME RID
 - `LEVEL` is `T`, `D`, `I`, `W` or `E`.
 - `SEQ` is `#85` for a delivery.
 - `CAUSE` is the bare number of the Message being handled.
-- `PLUGIN` is `<order>:<name>`, such as `3:demo`, or `-` for the kernel's flow. The order keeps duplicate names distinct ([plugin names](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md)). A name that isn't bare by the string rule below is JSON-quoted after the colon: `3:"my plugin"`.
+- `PLUGIN` is `<order>:<name>`, such as `3:demo`, or `-` for the kernel's flow. The order keeps duplicate names distinct ([plugin names](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-names.md)). A name that isn't bare by the string rule below is JSON-quoted after the colon: `3:"my plugin"`.
 - `NAME` is the innermost variant reached through the wrappers (below), or `-`. An adapter line's NAME is its message text, JSON-quoted.
 - `RID` is the Request's number, `r22`.
 - `GLYPH` is one of nine:
@@ -93,7 +93,7 @@ TIME LEVEL SEQ CAUSE PLUGIN GLYPH NAME RID
   | `↓` | Command (logic to its adapter) |
   | `↑` | Outcome (adapter back to its logic) |
   | `•` | Fact |
-  | `✓` (U+2713) | Confirmation ([fact-confirmation](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/fact-confirmation.md)) |
+  | `✓` (U+2713) | Confirmation ([fact-confirmation](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/fact-confirmation.md)) |
   | `¶` | Adapter line, and the log's own lines |
 
 **Text identifies the instance in the run line.** JSON includes the instance id in each instance record. Give each instance its own text destination or use JSON to distinguish instances sharing a destination.
@@ -113,7 +113,7 @@ The Message enum's own type name never appears.
 
 ### RID from a `Reply`
 
-A payload value encoded as the newtype struct `ganzir::REPLY_TOKEN` represents a `Reply` ([Witness contract](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/witness-command-type.md)). When there is exactly one such value and the head has no RID, the Reply number becomes the RID and the field leaves the tail. For example, the Sleep Command may render as `2026-11-22T06:10:37.882Z D - 85 0:time ↓ Sleep r22 when.After=60000`. A lone `Reply` inside a list is written `-` (`null` in JSON) instead, so the list keeps its indices. With more than one, RID is `-` and each stays in the tail as a bare number. A RID given in the head, from the route of a Request, Response, Cancel or Late answer, wins. A `Reply` whose number differs from the head's stays in the tail. A map key encoded as a `Reply` stays in the tail as a field name, the Request number's decimal string, quoted in text like any name that reads as an integer (`"22"=7`, and `{"22":7}` in JSON), and does not count toward RID extraction.
+A payload value encoded as the newtype struct `ganzir::REPLY_TOKEN` represents a `Reply` ([Witness contract](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/witness-command-type.md)). When there is exactly one such value and the head has no RID, the Reply number becomes the RID and the field leaves the tail. For example, the Sleep Command may render as `2026-11-22T06:10:37.882Z D - 85 0:time ↓ Sleep r22 when.After=60000`. A lone `Reply` inside a list is written `-` (`null` in JSON) instead, so the list keeps its indices. With more than one, RID is `-` and each stays in the tail as a bare number. A RID given in the head, from the route of a Request, Response, Cancel or Late answer, wins. A `Reply` whose number differs from the head's stays in the tail. A map key encoded as a `Reply` stays in the tail as a field name, the Request number's decimal string, quoted in text like any name that reads as an integer (`"22"=7`, and `{"22":7}` in JSON), and does not count toward RID extraction.
 
 ### The tail
 
@@ -214,7 +214,7 @@ the lint reasons cite the tracing issues. The log ignores the value of
 
 ## Not promised
 
-- A log is not a recording. It need not hold everything a run needs to be reproduced; reconstructing a run from a log is best effort. Use a [recording](https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/stories/record-and-replay.md) to reproduce a run exactly.
+- A log is not a recording. It need not hold everything a run needs to be reproduced; reconstructing a run from a log is best effort. Use a [recording](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/stories/record-and-replay.md) to reproduce a run exactly.
 - Concurrent Adapters may emit records in different orders across runs.
 - Digest reports can collide when distinct values have the same recorded prefix and byte length.
 - Text identifies an instance through its run line and destination. A stream that mixes instances needs JSON to identify the instance of each record.

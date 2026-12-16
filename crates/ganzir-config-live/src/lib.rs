@@ -58,7 +58,7 @@
 //! `serde::Serialize`. For [`FileOutcome`], the update enum implements it.
 
 // design-basis:ganzir-config/live-config-contract
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/principles.md#admission
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/principles.md#admission
 #![no_std]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]

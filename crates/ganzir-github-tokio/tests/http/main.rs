@@ -28,7 +28,7 @@ use ganzir_http_client_tokio::reqwest_plugin;
 use ganzir_run::{InstanceId, RunStart, RunWitness};
 use ganzir_time::{TimeIs, TimeOutcome, TimerFired, TimerRequested};
 use ganzir_time_tokio::TokioTime;
-use ganzir_tokio::{TokioConfig, run};
+use ganzir_tokio::{MultiThread, TokioConfig, run};
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
@@ -299,7 +299,24 @@ where
         + Contains<TimeIs>
         + Contains<TimeOutcome>,
 {
-    let rt = runtime();
+    let logs = Logs::default();
+    let output = logs.clone();
+    let dispatch = tracing::Dispatch::new(
+        tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::TRACE)
+            .without_time()
+            .with_ansi(false)
+            .with_writer(move || output.clone())
+            .finish(),
+    );
+    let on_worker = dispatch.clone();
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        // The adapters log from the workers, and a default subscriber covers one thread.
+        .on_thread_start(move || std::mem::forget(tracing::dispatcher::set_default(&on_worker)))
+        .enable_all()
+        .build()
+        .unwrap();
     let site = rt.block_on(Site::bind());
     let count = script.len();
     let base_url = format!("{}{base_path}", site.origin);
@@ -329,19 +346,10 @@ where
             Rc::clone(&result),
         ));
 
-    let logs = Logs::default();
-    let output = logs.clone();
-    let subscriber = tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::TRACE)
-        .without_time()
-        .with_ansi(false)
-        .with_writer(move || output.clone())
-        .finish();
-
     let mut recording = Recording::default();
-    let run = tracing::subscriber::with_default(subscriber, || {
+    let run = tracing::dispatcher::with_default(&dispatch, || {
         run::<M, _, _, _>(
-            rt,
+            MultiThread::try_from(rt).expect("multi-thread runtime"),
             app.build().expect("valid wiring"),
             TokioConfig::default(),
             &(),
@@ -370,6 +378,10 @@ where
     );
     let answer = result.borrow_mut().take().unwrap();
     let logs = String::from_utf8(logs.0.lock().unwrap().clone()).unwrap();
+    assert!(
+        logs.contains("hyper_util"),
+        "the capture includes the runtime's workers"
+    );
     assert!(!logs.contains(TOKEN), "credential reached tracing output");
     (answer, tokens.stub.rejections(), logs)
 }
