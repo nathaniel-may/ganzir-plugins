@@ -46,4 +46,4 @@ Use [`ganzir-http-client-sim`](../ganzir-http-client-sim/README.md) in place of 
 
 - Rustdoc with `cargo doc --open -p ganzir-http-client`.
 - [Design basis](docs/design-basis/).
-- [Complete Tokio application](../ganzir-http-client-tokio/examples/tokio.rs).
+- [Complete Tokio application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.5.0/crates/ganzir-http-client-tokio/examples/tokio.rs).
