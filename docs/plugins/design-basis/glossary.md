@@ -1,6 +1,6 @@
 # Glossary
 
-Ganzir's terms are defined in [Ganzir's glossary](https://github.com/nathaniel-may/ganzir/blob/v0.3.0/docs/design-basis/glossary.md). Terms specific to these plugins are defined here, below this note. Add them here, not to Ganzir's glossary.
+Ganzir's terms are defined in [Ganzir's glossary](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/glossary.md). Terms specific to these plugins are defined here, below this note. Add them here, not to Ganzir's glossary.
 
 ## Keeping secrets
 
