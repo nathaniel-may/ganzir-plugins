@@ -59,4 +59,4 @@ Keep your operation plugins and check rule. Use [`ganzir-github-sim`](../ganzir-
 
 - Rustdoc with `cargo doc --open -p ganzir-github`.
 - [Design basis](docs/design-basis/README.md).
-- [Complete read, wait, and merge application](../ganzir-github-tokio/src/merge.md).
+- [Complete read, wait, and merge application](https://github.com/nathaniel-may/ganzir-plugins/blob/v0.5.0/crates/ganzir-github-tokio/src/merge.md).

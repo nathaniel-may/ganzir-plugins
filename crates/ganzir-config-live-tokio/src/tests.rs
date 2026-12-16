@@ -19,7 +19,7 @@ use ganzir_config_live::{
 use ganzir_run::{InstanceId, RunStart, RunWitness};
 use ganzir_time::{TimeIs, TimeOutcome, TimerFired, TimerRequested, When};
 use ganzir_time_tokio::TokioTime;
-use ganzir_tokio::{TokioConfig, run};
+use ganzir_tokio::{MultiThread, TokioConfig, run};
 use serde::{Deserialize, Deserializer};
 
 use super::*;
@@ -302,7 +302,7 @@ where
         .build()
         .expect("runtime");
     let result = run(
-        runtime,
+        MultiThread::try_from(runtime).expect("multi-thread runtime"),
         app,
         TokioConfig::default(),
         &config,

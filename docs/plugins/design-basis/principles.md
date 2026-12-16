@@ -121,7 +121,7 @@ Use values of the same type when the code handles them the same way.
 Make a mistake surface at the highest available place on this list and
 point to the choice that can fix it. Clarity beats timing. A clear
 composition error is better than an opaque compile error. Adapted from
-[Ganzir's actionable failures](https://github.com/nathaniel-may/ganzir/blob/v0.3.0/docs/design-basis/goals.md#actionable-failures).
+[Ganzir's actionable failures](https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/goals.md#actionable-failures).
 
 - parents — [real-work-done-right](goals.md#real-work-done-right), [trustworthy-for-people](goals.md#trustworthy-for-people), [reference-designs](goals.md#reference-designs)
 

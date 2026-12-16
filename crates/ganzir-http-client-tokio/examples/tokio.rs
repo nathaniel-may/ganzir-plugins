@@ -61,7 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .enable_all()
         .build()?;
     let _ = ganzir_tokio::run(
-        runtime,
+        ganzir_tokio::MultiThread::try_from(runtime)?,
         app,
         Default::default(),
         &(),

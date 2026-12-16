@@ -245,7 +245,8 @@ fn a_merge_is_never_resent_and_never_misreported() {
 
 #[test]
 fn stopping_at_any_step_leaves_a_true_answer() {
-    let stops: Vec<_> = (0..ACTIVE).step_by(2).map(Some).collect();
+    // A shutdown due at once can stop the application before it sends the Request.
+    let stops: Vec<_> = (0..ACTIVE).step_by(2).map(|at| Some(at.max(1))).collect();
     let once = |scene: &dyn Fn() -> Hub| {
         let mut hubs = Vec::new();
         for reply in REPLIES {

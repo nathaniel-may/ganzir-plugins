@@ -413,6 +413,7 @@ enum Phase {
 /// #     .build()
 /// #     .map_err(|report| format!("{report:?}"))?;
 /// # let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+/// # let runtime = ganzir_tokio::MultiThread::try_from(runtime)?;
 /// # let instance = InstanceId::from_seed(0);
 /// # ganzir_tokio::run(runtime, app, Default::default(), &(), instance, &mut NoWitness);
 /// # let canceled_after_it_was_sent = answers.recv()?;
@@ -563,6 +564,7 @@ impl Dispatch {
     /// # let runtime = tokio::runtime::Builder::new_multi_thread()
     /// #     .enable_all()
     /// #     .build()?;
+    /// # let runtime = ganzir_tokio::MultiThread::try_from(runtime)?;
     /// # let instance = InstanceId::from_seed(0);
     /// # ganzir_tokio::run(runtime, app, Default::default(), &(), instance, &mut NoWitness);
     /// # let (canceled, late) = (canceled.recv()?, answers.recv()?);

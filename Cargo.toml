@@ -33,21 +33,21 @@ ganzir-log = { path = "crates/ganzir-log" }
 ganzir-log-sim = { path = "crates/ganzir-log-sim" }
 ganzir-log-tokio = { path = "crates/ganzir-log-tokio" }
 ganzir-exec-file = { path = "crates/ganzir-exec-file" }
-ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0", features = ["serde"] }
-ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-ecosystem-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-ecosystem-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-time-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-time-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-run = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-macros = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-test = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-requests = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-signal = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-signal-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
-ganzir-signal-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.4.0" }
+ganzir = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0", features = ["serde"] }
+ganzir-time = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-ecosystem-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-ecosystem-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-time-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-time-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-run = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-macros = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-test = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-requests = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-signal = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-signal-sim = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
+ganzir-signal-tokio = { git = "https://github.com/nathaniel-may/ganzir", tag = "v0.5.0" }
 ganzir-suspend = { path = "crates/ganzir-suspend" }
 serde = { version = "1.0.229", default-features = false, features = ["derive", "alloc"] }
 serde_json = "1"

@@ -453,7 +453,9 @@ fn canceling_ends_the_wait_at_once_in_every_state() {
 fn stopping_ends_every_wait_at_once_in_every_state() {
     for seed in 0..8 {
         for hub in endless() {
-            for at in moments() {
+            // A shutdown due at once can stop the application before it reaches
+            // Running, so no wait would begin.
+            for at in moments().map(|at| at.max(1)) {
                 let mut scene = Scene::new(hub.clone());
                 scene.waits = vec![wait(), wait().with_limit_ms(60 * MINUTE), wait()];
                 scene.stop_at = Some(at);

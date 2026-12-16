@@ -74,7 +74,7 @@ impl<P: SectionSchema, U> Debug for Section<P, U> {
 ///
 /// Propagates a panic from converting `name` into a [`String`]. A panic
 /// in `update` surfaces from [`BoundFile::reload`].
-// https://github.com/nathaniel-may/ganzir/blob/v0.4.0/docs/design-basis/product/plugin-names.md
+// https://github.com/nathaniel-may/ganzir/blob/v0.5.0/docs/design-basis/product/plugin-names.md
 pub fn section<P, U>(name: impl Into<String>, update: fn(String, P::Live) -> U) -> Section<P, U>
 where
     P: SectionSchema,
