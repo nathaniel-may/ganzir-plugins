@@ -5,7 +5,6 @@ use std::fmt;
 
 use ganzir_github_permissions::{Permissions, Repository};
 use serde::Deserialize;
-use serde::de::{self, MapAccess, Visitor};
 use serde_json::{Value, json};
 
 use crate::hiding::{HIDDEN, Hidden};
@@ -105,37 +104,10 @@ pub(crate) fn different_scope(differences: &[Hidden<String>]) -> String {
 struct GrantJson {
     token: String,
     expires_at: String,
-    #[serde(default, deserialize_with = "unique_permissions")]
+    #[serde(default)]
     permissions: BTreeMap<String, String>,
     #[serde(default)]
     repositories: Vec<RepoJson>,
-}
-
-fn unique_permissions<'de, D>(decoder: D) -> Result<BTreeMap<String, String>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    struct PermissionMap;
-
-    impl<'de> Visitor<'de> for PermissionMap {
-        type Value = BTreeMap<String, String>;
-
-        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-            f.write_str("an object with unique permission names")
-        }
-
-        fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
-            let mut permissions = BTreeMap::new();
-            while let Some((name, level)) = map.next_entry()? {
-                if permissions.insert(name, level).is_some() {
-                    return Err(de::Error::custom("duplicate permission in token grant"));
-                }
-            }
-            Ok(permissions)
-        }
-    }
-
-    decoder.deserialize_map(PermissionMap)
 }
 
 #[derive(Deserialize)]
@@ -150,8 +122,14 @@ pub(crate) fn checked_grant(
     repos: &[Repository],
     permissions: Permissions,
 ) -> Result<InstallationToken, GrantError> {
+    let value = ganzir_json::decode(body.as_bytes()).map_err(|error| {
+        GrantError::Unreadable(match error {
+            ganzir_json::DecodeError::RepeatedKey => "contains a repeated JSON object key",
+            ganzir_json::DecodeError::Invalid(_) => "did not parse",
+        })
+    })?;
     let grant: GrantJson =
-        serde_json::from_str(body).map_err(|_| GrantError::Unreadable("did not parse"))?;
+        serde_json::from_value(value).map_err(|_| GrantError::Unreadable("did not parse"))?;
     let expires_at = crate::parse_utc(&grant.expires_at)
         .ok_or(GrantError::Unreadable("has an unreadable expires_at"))?;
     let differences = grant_differences(&grant, repos, permissions);

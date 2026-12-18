@@ -136,6 +136,7 @@ impl TokenSource for Tokens {
 
 enum Reply {
     Json(u16, Value, Vec<(&'static str, &'static str)>),
+    Raw(u16, String),
     Silent,
     Drop,
 }
@@ -218,6 +219,13 @@ impl Site {
                     }
                     response.push_str("\r\n");
                     response.push_str(&body);
+                    socket.write_all(response.as_bytes()).await.unwrap();
+                }
+                Reply::Raw(status, body) => {
+                    let response = format!(
+                        "HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
+                        body.len()
+                    );
                     socket.write_all(response.as_bytes()).await.unwrap();
                 }
                 Reply::Silent => {
@@ -436,6 +444,37 @@ fn rest_read_and_file_pagination_use_exact_scope_and_paths() {
     ];
     let (answer, _, _) = execute::<_, ListMessages>(list, READ, script, 400, "");
     assert_eq!(answer.unwrap().len(), 2);
+}
+
+#[test]
+fn repeated_json_keys_are_rejected_over_http() {
+    let body = format!(
+        r#"{{"ignored":[{{"id":1,"id":2}}],{}"#,
+        &pull().to_string()[1..]
+    );
+    let refusal = r#"{"message":"first","message":"second"}"#.into();
+    for (reply, expected) in [
+        (Reply::Raw(200, body), Failure::RepeatedJsonKey),
+        (
+            Reply::Raw(422, refusal),
+            Failure::Refused {
+                status: 422,
+                message: "JSON contains a repeated object key".into(),
+            },
+        ),
+    ] {
+        let (answer, _, _) = execute::<_, ReadMessages>(
+            ReadPullRequest {
+                repo: repo(),
+                number: 3,
+            },
+            READ,
+            vec![(HttpCall::get(PULL), reply)],
+            400,
+            "",
+        );
+        assert_eq!(answer, Err(expected));
+    }
 }
 
 #[test]

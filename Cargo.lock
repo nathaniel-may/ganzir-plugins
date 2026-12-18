@@ -535,6 +535,7 @@ dependencies = [
  "ganzir-github-permissions",
  "ganzir-http-client",
  "ganzir-http-client-sim",
+ "ganzir-json",
  "ganzir-macros",
  "ganzir-sim",
  "ganzir-time",
@@ -553,6 +554,7 @@ dependencies = [
  "ganzir-github-permissions",
  "ganzir-http-client",
  "ganzir-http-client-tokio",
+ "ganzir-json",
  "jsonwebtoken",
  "log",
  "reqwest",
@@ -732,6 +734,14 @@ dependencies = [
  "tower-service",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "ganzir-json"
+version = "0.5.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1578,6 +1588,7 @@ dependencies = [
  "ganzir-github-tokio",
  "ganzir-http-client",
  "ganzir-http-client-tokio",
+ "ganzir-json",
  "ganzir-macros",
  "ganzir-run",
  "ganzir-time",

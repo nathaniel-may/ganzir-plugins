@@ -287,6 +287,8 @@ pub enum Failure<F> {
     InvalidStep,
     /// The operation's own typed refusal.
     Operation(F),
+    /// A successful HTTP answer contained a repeated JSON object key.
+    RepeatedJsonKey,
 }
 
 impl<F> Failure<F> {

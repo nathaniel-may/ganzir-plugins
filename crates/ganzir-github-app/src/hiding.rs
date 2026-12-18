@@ -1,8 +1,9 @@
 //! What the library keeps out of the text it reports: the credentials it
 //! knows by their exact text, and whatever the application's rules hide.
 
-use std::fmt;
-use std::ops::Deref;
+use std::collections::BTreeSet;
+use std::fmt::{self, Write as _};
+use std::ops::{Deref, Range};
 
 use serde_json::Value;
 
@@ -110,13 +111,117 @@ impl<T: Ord> Ord for Hidden<T> {
     }
 }
 
+/// Hides an echoed JWT without changing which JSON object keys compare equal.
+// design-basis:ganzir-github-app/credentials-stay-out-of-output
+pub(crate) fn hide_jwt_in_body(body: &str, jwt: &str) -> String {
+    if !body.contains(jwt) {
+        return body.to_owned();
+    }
+    let keys = object_keys(body);
+    let mut rewritten = keys
+        .iter()
+        .filter(|(span, key)| key.contains(jwt) || body[span.clone()].contains(jwt))
+        .peekable();
+    if rewritten.peek().is_none() {
+        return body.replace(jwt, HIDDEN);
+    }
+    let replacement = key_replacement(&keys);
+    let mut result = String::with_capacity(body.len());
+    let mut end = 0;
+    for (span, key) in rewritten {
+        result.push_str(&body[end..span.start].replace(jwt, HIDDEN));
+        let redacted_key = Value::String(key.replace(jwt, &replacement));
+        let quoted = redacted_key.to_string();
+        if quoted.contains(jwt)
+            && let Value::String(redacted_key) = redacted_key
+        {
+            // A raw JWT spelling can start inside a Unicode escape.
+            result.push('"');
+            for unit in redacted_key.encode_utf16() {
+                let _ = write!(result, r"\u{unit:04X}");
+            }
+            result.push('"');
+        } else {
+            result.push_str(&quoted);
+        }
+        end = span.end;
+    }
+    result.push_str(&body[end..].replace(jwt, HIDDEN));
+    result
+}
+
+// Locate object member names without decoding any values. A closing string
+// quote followed by a colon identifies a key in JSON text.
+fn object_keys(body: &str) -> Vec<(Range<usize>, String)> {
+    let mut keys = Vec::new();
+    let mut delimiters = body.match_indices(['"', '\\']);
+    while let Some((start, delimiter)) = delimiters.next() {
+        if delimiter != "\"" {
+            continue;
+        }
+        while let Some((offset, delimiter)) = delimiters.next() {
+            if delimiter == "\\" {
+                // Skip the quote or backslash immediately after this escape.
+                if body
+                    .as_bytes()
+                    .get(offset + 1)
+                    .is_some_and(|byte| matches!(byte, b'"' | b'\\'))
+                {
+                    delimiters.next();
+                }
+                continue;
+            }
+            let end = offset + 1;
+            if body[end..].trim_ascii_start().starts_with(':')
+                && let Ok(key) = serde_json::from_str(&body[start..end])
+            {
+                keys.push((start..end, key));
+            }
+            break;
+        }
+    }
+    keys
+}
+
+// A placeholder absent from all original names makes the rewrite injective.
+// Its opening delimiter occurs only at the start, so a rewritten name
+// cannot contain a placeholder overlapping the one inserted.
+fn key_replacement(keys: &[(Range<usize>, String)]) -> String {
+    if keys.iter().all(|(_, key)| !key.contains(HIDDEN)) {
+        return HIDDEN.into();
+    }
+    const PREFIX: &str = "<redacted:";
+    let mut used = BTreeSet::new();
+    for (_, key) in keys {
+        for (start, _) in key.match_indices(PREFIX) {
+            let digits = key[start + PREFIX.len()..]
+                .split(|c: char| !c.is_ascii_digit())
+                .next();
+            if let Some(number) = digits.and_then(|digits| digits.parse::<usize>().ok()) {
+                used.insert(number);
+            }
+        }
+    }
+    let first_unused = used
+        .iter()
+        .copied()
+        .zip(0..)
+        .take_while(|(a, b)| a == b)
+        .count();
+    format!("{PREFIX}{first_unused}>")
+}
+
 /// GitHub's diagnostic in an error `body`, and nothing else of that body. A
 /// token the body holds is replaced in it.
 // Error bodies can include credential fields as well as diagnostics.
 // design-basis:ganzir-github-app/credentials-stay-out-of-output
 pub(crate) fn github_message(body: &str) -> String {
-    let Ok(answer) = serde_json::from_str::<Value>(body) else {
-        return "no readable error message".into();
+    let answer = match ganzir_json::decode(body.as_bytes()) {
+        Ok(answer) => answer,
+        Err(ganzir_json::DecodeError::RepeatedKey) => {
+            return "error body contains a repeated JSON object key".into();
+        }
+        Err(ganzir_json::DecodeError::Invalid(_)) => return "no readable error message".into(),
     };
     let Some(message) = answer.get("message").and_then(Value::as_str) else {
         return "no readable error message".into();

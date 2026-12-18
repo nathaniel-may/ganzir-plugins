@@ -31,6 +31,10 @@ evidence:
     tier: test
     at: crates/ganzir-github-app/src/startup.rs::a_renamed_repository_is_an_error_that_says_to_use_its_new_name
     asserts: "For a 301, 302, 307 or 308, the error says that the repository was renamed or moved and to use its new name, and doesn't quote the address GitHub gave."
+  - claim: repeated-json-keys-are-refused
+    tier: test
+    at: crates/ganzir-github-app/src/startup.rs::a_startup_answer_with_a_repeated_key_cannot_supply_a_slug_or_diagnostic
+    asserts: "An answer with a repeated JSON key supplies neither a slug nor GitHub's diagnostic."
   - claim: checks-can-be-skipped
     tier: none
     asserts: "Nothing makes an application run these checks. GithubApp::new accepts an installation that was never checked."
@@ -50,6 +54,8 @@ The checks answer four questions, and the application calls the ones it wants:
 - **Which installation covers this repository?** `repository_installation`. If GitHub answers that the repository was renamed or moved, the error says to use its new name.
 - **How does the installation differ from what I expect?** `check_installation` lists each permission that is missing, extra or at another level. It also says whether the App is installed on all repositories or selected ones, and whether the installation is suspended.
 - **Are all these repositories covered?** `check_coverage` lists every one that isn't.
+
+When a check reads a JSON body, a repeated key anywhere in it makes the body unreadable.
 
 What a check reports prints as the application's hiding rule leaves it, and holds the true value as data.
 
@@ -92,4 +98,5 @@ Can two applications that disagree about which differences are fatal both use th
 - **Identity comes from GitHub** (test). A working key gives the App's name, and a 401 gives an error that says the App id or the key may be wrong. [Source](../../../src/startup.rs)
 - **Missing installation is named** (test). When the App isn't installed on a repository, the error says so and names it. [Source](../../../src/startup.rs)
 - **Renamed repository is explained** (test). For a 301, 302, 307 or 308, the error says that the repository was renamed or moved and to use its new name, and doesn't quote the address GitHub gave. [Source](../../../src/startup.rs)
+- **Repeated JSON keys are refused** (test). An answer with a repeated JSON key supplies neither a slug nor GitHub’s diagnostic. [Source](../../../src/startup.rs)
 - **Checks can be skipped** (none). Nothing makes an application run these checks. GithubApp::new accepts an installation that was never checked.

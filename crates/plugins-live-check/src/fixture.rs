@@ -121,7 +121,13 @@ impl Remote {
             let body = if status == 204 {
                 Value::Null
             } else {
-                response.json().await.unwrap_or(Value::Null)
+                match response.bytes().await.as_deref().map(ganzir_json::decode) {
+                    Ok(Ok(body)) => body,
+                    Ok(Err(ganzir_json::DecodeError::RepeatedKey)) => {
+                        return Err("GitHub's answer contains a repeated JSON object key".into());
+                    }
+                    _ => Value::Null,
+                }
             };
             let secondary_rate_limit = status == 403
                 && body["message"].as_str().is_some_and(|message| {

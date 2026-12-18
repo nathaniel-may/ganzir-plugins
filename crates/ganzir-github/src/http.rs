@@ -84,6 +84,8 @@ pub struct HttpAnswer {
     /// The HTTP status code.
     pub status: u16,
     /// The parsed body, or null if it was missing or unreadable.
+    ///
+    /// An object with a repeated key makes the body unreadable.
     pub body: Value,
     /// GitHub's Date header in Unix seconds, if present and valid.
     pub date: Option<u64>,
@@ -94,6 +96,7 @@ pub struct HttpAnswer {
     /// When GitHub permits another request, in Unix seconds, if known.
     pub retry_at: Option<u64>,
     recorded_refusal: Option<String>,
+    pub(crate) repeated_key: bool,
 }
 
 impl HttpAnswer {
@@ -149,9 +152,11 @@ impl HttpAnswer {
                 })
             })
         });
-        let body: Value = raw_body
-            .and_then(|body| serde_json::from_slice(body).ok())
-            .unwrap_or(Value::Null);
+        let (body, repeated_key) = match raw_body.map(ganzir_json::decode) {
+            Some(Ok(body)) => (body, false),
+            Some(Err(ganzir_json::DecodeError::RepeatedKey)) => (Value::Null, true),
+            _ => (Value::Null, false),
+        };
         let secondary_limit = body
             .get("message")
             .and_then(Value::as_str)
@@ -163,7 +168,11 @@ impl HttpAnswer {
         let rate_limited = status == 429
             || (status == 403
                 && (exhausted || retry_delay.is_some() || retry_date.is_some() || secondary_limit));
-        let diagnostic = crate::operation::github_message(&body);
+        let diagnostic = if repeated_key {
+            "JSON contains a repeated object key".into()
+        } else {
+            crate::operation::github_message(&body)
+        };
         let recorded_refusal = Some(bounded_diagnostic(&L::redact(&diagnostic)));
         Self {
             status,
@@ -173,6 +182,7 @@ impl HttpAnswer {
             rate_limited,
             retry_at,
             recorded_refusal,
+            repeated_key,
         }
     }
 
@@ -186,6 +196,7 @@ impl HttpAnswer {
             rate_limited: status == 429,
             retry_at: None,
             recorded_refusal: None,
+            repeated_key: false,
         }
     }
 }

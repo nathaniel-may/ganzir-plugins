@@ -1645,8 +1645,26 @@ mod tests {
             block_on(app(&stub).mint_fresh(&[widgets()], READ)).expect_err("ambiguous grant");
         assert_eq!(
             error.to_string(),
-            "GitHub's answer minting a token did not parse"
+            "GitHub's answer minting a token contains a repeated JSON object key"
         );
+        assert!(!format!("{error:?}").contains("ghs_unusable"));
+    }
+
+    #[test]
+    fn a_grant_with_a_repeated_key_in_ignored_data_gives_no_token() {
+        let stub = Stub::new(&[(
+            201,
+            r#"{
+                "token": "ghs_unusable",
+                "expires_at": "2099-01-01T00:00:00Z",
+                "permissions": {"contents":"read","issues":"read","metadata":"read"},
+                "repositories": [{"full_name":"octo/widgets","details":{"id":1,"id":2}}]
+            }"#,
+        )]);
+        let app = app(&stub);
+        let error = block_on(app.token(&widgets(), READ)).expect_err("ambiguous grant");
+        assert!(matches!(error, MintError::Failed(_)));
+        assert!(error.to_string().contains("repeated JSON object key"));
         assert!(!format!("{error:?}").contains("ghs_unusable"));
     }
 

@@ -10,7 +10,7 @@ use ganzir_http_client::{
 use ganzir_http_client_tokio::{Client, LoginError, Logins, OnRejected, Task, exchange};
 use serde_json::Value;
 
-use crate::hiding::HIDDEN;
+use crate::hiding::hide_jwt_in_body;
 use crate::http::{REQUEST_TIMEOUT, timed_out};
 use crate::key::Jwt;
 use crate::provider::HttpAnswer;
@@ -67,7 +67,8 @@ impl Api {
     ///
     /// # Errors
     ///
-    /// A one-line reason when there is no whole answer. It can name `path`.
+    /// Returns a one-line reason if the exchange has no readable answer.
+    /// The reason can name `path`.
     pub(crate) async fn send(
         &self,
         jwt: Jwt,
@@ -116,7 +117,7 @@ fn answer(response: &Response<TheApp>, jwt: &Jwt, what: String) -> Result<HttpAn
             Ok(body) => {
                 return Ok(HttpAnswer {
                     status: *status,
-                    body: body.replace(jwt.expose(), HIDDEN),
+                    body: hide_jwt_in_body(body, jwt.expose()),
                     rate_limited: rate_limited(headers),
                 });
             }
@@ -166,6 +167,7 @@ mod tests {
     use ganzir_http_client::WireRequest;
     use ganzir_http_client_tokio::{Body, Dispatch, Incoming, Reqwest, SendError};
     use serde_json::json;
+
     use tokio::time::Instant;
 
     use super::*;

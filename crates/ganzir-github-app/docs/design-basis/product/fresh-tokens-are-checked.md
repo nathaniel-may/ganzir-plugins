@@ -15,6 +15,10 @@ evidence:
     tier: test
     at: crates/ganzir-github-app/src/provider.rs::a_fresh_grant_cannot_hide_an_elevated_permission_behind_a_duplicate
     asserts: "An answer that lists contents at write and then at read gives an error and no token."
+  - claim: repeated-keys-in-ignored-data-are-refused
+    tier: test
+    at: crates/ganzir-github-app/src/provider.rs::a_grant_with_a_repeated_key_in_ignored_data_gives_no_token
+    asserts: "A repeated key in a repository field the grant does not use gives an error and no token."
   - claim: nothing-sent-for-an-empty-or-foreign-scope
     tier: test
     at: crates/ganzir-github-app/src/provider.rs::a_fresh_token_for_another_owner_or_no_repos_sends_nothing
@@ -40,6 +44,8 @@ Covers `mint_fresh`, for a token whose text leaves the application: one given to
 To let something outside the application act on GitHub, the application gives it a token and never the App's key. The token can do only what it was minted for, and [GitHub expires it after an hour](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app).
 
 `mint_fresh` mints a new token each time, for one or more repositories, so the one who receives it gets the whole hour. It gets the same check as [every other token](operations-declare-their-access.md), here for all its repositories at once. Any difference, narrower or wider, gives an error that lists every difference, and no token. A request for no repositories is an error, because GitHub grants every repository the installation covers when none is named.
+
+A repeated JSON key anywhere in a grant makes the answer unreadable and no token is returned.
 
 When GitHub answers with an error, the application's own code can tell what to do: `FreshMintError::Http` holds the status and whether GitHub is throttling the App, and no answer at all gives `FreshMintError::Transport`.
 
@@ -80,6 +86,7 @@ When a token leaves the application, has GitHub's report of its grant been found
 - **Checked and never reused** (test). A token for two repositories is returned when the grant matches, whatever its order or letter case, and a second call mints another. [Source](../../../src/provider.rs)
 - **Every difference is refused** (test). An extra, a missing and a changed permission, and an extra and a missing repository, give no token and an error that lists them all. [Source](../../../src/provider.rs)
 - **Repeated permission is refused** (test). An answer that lists contents at write and then at read gives an error and no token. [Source](../../../src/provider.rs)
+- **Repeated keys in ignored data are refused** (test). A repeated key in an unused repository field gives an error and no token. [Source](../../../src/provider.rs)
 - **Nothing sent for an empty or foreign scope** (test). A request with no repositories, or with one under another account, fails without asking GitHub. [Source](../../../src/provider.rs)
 - **Limits apply to every repository** (test). A limited source refuses a fresh token for two repositories when it allows only one of them. [Source](../../../src/provider.rs)
 - **Throttling is reported** (test). A 403 gives an error that holds the status and says whether GitHub is throttling the App. [Source](../../../src/provider.rs)

@@ -496,6 +496,7 @@ impl<R: Rule> WaitForChecks<R> {
                     Failure::TokenUnavailable
                     | Failure::Deadline
                     | Failure::Unavailable
+                    | Failure::RepeatedJsonKey
                     | Failure::InvalidAnswer
                     | Failure::Operation(_) => soon,
                 };
