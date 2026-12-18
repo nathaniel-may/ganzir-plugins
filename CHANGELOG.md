@@ -14,12 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A filesystem notice that events were lost now triggers a config reload.
 - GitHub operation replies, GitHub App startup replies, token grants and error diagnostics, and the live-check REST fixture reject repeated JSON object keys.
+- A JWT that GitHub echoes using JSON Unicode escapes is now hidden in reported text.
 
 ### Breaking changes
 
 - Exhaustive matches on `ganzir_github::Failure` need a branch for `RepeatedJsonKey`, which reports a successful HTTP answer with a repeated JSON key that the operation could not read.
-
 - The plugins build on Ganzir `v0.5.0`. Move every Ganzir crate in your application to `v0.5.0`, and follow its changelog. `ganzir_tokio::run` takes a multi-thread runtime, wrapped with `ganzir_tokio::MultiThread::try_from(runtime)?`.
+- Struct literals for `ganzir_github_app::HttpAnswer`, such as in an `AppAuth` test stub, must set the new public field `repeated_json_key`. It indicates whether the response contained a repeated JSON object key before JWT hiding.
 - Applications using the live-config plugin must add `ConfigWatchDegraded` to their `messages!` enum. The Fact carries a typed reason for the first failure and for a later failure that ends reloading. Custom live-config Adapters now construct revision Outcomes with `FileOutcome::Revision`.
 
 ## [0.5.0] - 2026-12-15
