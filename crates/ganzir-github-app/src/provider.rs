@@ -29,6 +29,23 @@ pub struct HttpAnswer {
     /// Whether a rate-limit header indicates throttling: `x-ratelimit-remaining`
     /// is 0, or there is a `retry-after`. It marks a 403 as worth retrying.
     pub rate_limited: bool,
+    /// Whether the response contained a repeated JSON object key before JWT hiding.
+    pub repeated_json_key: bool,
+}
+
+impl HttpAnswer {
+    /// Reads the hidden body as JSON and rejects repeated object keys.
+    ///
+    /// # Errors
+    ///
+    /// Returns a repeated-key error if either the original or hidden body has
+    /// a repeated key, or an invalid-JSON error if the hidden body cannot be read.
+    pub(crate) fn decode_json(&self) -> Result<Value, ganzir_json::DecodeError> {
+        if self.repeated_json_key {
+            return Err(ganzir_json::DecodeError::RepeatedKey);
+        }
+        ganzir_json::decode(self.body.as_bytes())
+    }
 }
 
 impl fmt::Debug for HttpAnswer {
@@ -335,18 +352,21 @@ impl GithubApp {
     ) -> Result<InstallationToken, MintError> {
         let answer = self.request(repo, permissions).await?;
         match answer.status {
-            201 | 200 => checked_grant(&answer.body, std::slice::from_ref(repo), permissions)
-                .map_err(|error| match error {
-                    GrantError::Unreadable(what) => MintError::Failed(format!(
-                        "GitHub's answer minting a token for {} {what}",
-                        self.hide(&repo.to_string())
-                    )),
-                    GrantError::Differs(differences) => MintError::Refused(format!(
-                        "could not mint a {}: {}",
-                        self.what(repo, permissions),
-                        different_scope(&self.hidden_each(differences))
-                    )),
-                }),
+            201 | 200 => {
+                checked_grant(&answer, std::slice::from_ref(repo), permissions).map_err(|error| {
+                    match error {
+                        GrantError::Unreadable(what) => MintError::Failed(format!(
+                            "GitHub's answer minting a token for {} {what}",
+                            self.hide(&repo.to_string())
+                        )),
+                        GrantError::Differs(differences) => MintError::Refused(format!(
+                            "could not mint a {}: {}",
+                            self.what(repo, permissions),
+                            different_scope(&self.hidden_each(differences))
+                        )),
+                    }
+                })
+            }
             404 => Err(self.not_installed(repo)),
             422 if permissions == Permissions::METADATA => Err(self.not_installed(repo)),
             422 => {
@@ -433,7 +453,7 @@ impl GithubApp {
             "GitHub answered {} minting a {}: {}",
             answer.status,
             self.what(repo, permissions),
-            self.hide(&github_message(&answer.body))
+            self.hide(&github_message(answer))
         )
     }
 
@@ -504,21 +524,19 @@ impl GithubApp {
                 reason: self.hidden(reason),
             })?;
         match answer.status {
-            201 | 200 => {
-                checked_grant(&answer.body, repos, permissions).map_err(|error| match error {
-                    GrantError::Unreadable(what) => {
-                        MintError::Failed(format!("GitHub's answer minting a token {what}")).into()
-                    }
-                    GrantError::Differs(differences) => {
-                        FreshMintError::GrantMismatch(self.hidden_each(differences))
-                    }
-                })
-            }
+            201 | 200 => checked_grant(&answer, repos, permissions).map_err(|error| match error {
+                GrantError::Unreadable(what) => {
+                    MintError::Failed(format!("GitHub's answer minting a token {what}")).into()
+                }
+                GrantError::Differs(differences) => {
+                    FreshMintError::GrantMismatch(self.hidden_each(differences))
+                }
+            }),
             status => Err(FreshMintError::Http {
                 scope,
                 status,
                 rate_limited: answer.rate_limited,
-                message: self.hidden(github_message(&answer.body)),
+                message: self.hidden(github_message(&answer)),
             }),
         }
     }
@@ -1426,6 +1444,7 @@ mod tests {
                 status: 503,
                 body,
                 rate_limited: false,
+                repeated_json_key: false,
             };
             for rendered in [
                 error.to_string(),
@@ -1592,6 +1611,7 @@ mod tests {
                     status,
                     body: body.to_owned(),
                     rate_limited: false,
+                    repeated_json_key: false,
                 })
             };
             for found in [Err("octo did not answer".to_owned()), answer()] {
@@ -1645,8 +1665,26 @@ mod tests {
             block_on(app(&stub).mint_fresh(&[widgets()], READ)).expect_err("ambiguous grant");
         assert_eq!(
             error.to_string(),
-            "GitHub's answer minting a token did not parse"
+            "GitHub's answer minting a token contains a repeated JSON object key"
         );
+        assert!(!format!("{error:?}").contains("ghs_unusable"));
+    }
+
+    #[test]
+    fn a_grant_with_a_repeated_key_in_ignored_data_gives_no_token() {
+        let stub = Stub::new(&[(
+            201,
+            r#"{
+                "token": "ghs_unusable",
+                "expires_at": "2099-01-01T00:00:00Z",
+                "permissions": {"contents":"read","issues":"read","metadata":"read"},
+                "repositories": [{"full_name":"octo/widgets","details":{"id":1,"id":2}}]
+            }"#,
+        )]);
+        let app = app(&stub);
+        let error = block_on(app.token(&widgets(), READ)).expect_err("ambiguous grant");
+        assert!(matches!(error, MintError::Failed(_)));
+        assert!(error.to_string().contains("repeated JSON object key"));
         assert!(!format!("{error:?}").contains("ghs_unusable"));
     }
 

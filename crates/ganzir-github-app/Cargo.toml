@@ -12,6 +12,7 @@ license.workspace = true
 test-stub = []
 
 [dependencies]
+ganzir-json = { path = "../ganzir-json" }
 ganzir-config.workspace = true
 ganzir-github-permissions.workspace = true
 ganzir-http-client = { path = "../ganzir-http-client" }

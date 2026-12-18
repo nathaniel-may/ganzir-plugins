@@ -487,6 +487,53 @@ fn an_unreadable_success_is_observed_and_an_unreadable_refusal_is_definitive() {
 }
 
 #[test]
+fn a_repeated_json_key_fails_a_simulated_read_and_discards_refusal_text() {
+    let pull = format!(
+        r#"{{"ignored":[{{"id":1,"id":2}}],{}"#,
+        &readable().to_string()[1..]
+    );
+    for (status, body, expected) in [
+        (200, pull.as_str(), Failure::RepeatedJsonKey),
+        (
+            422,
+            r#"{"message":"first","message":"second"}"#,
+            Failure::Refused {
+                status: 422,
+                message: "JSON contains a repeated object key".into(),
+            },
+        ),
+    ] {
+        let plan = Plan::Answer(WireResponse::new(
+            status,
+            Vec::new(),
+            Ok(body.as_bytes().to_vec()),
+        ));
+        let client = SimGithub::scripted([Exchange::planned(pull_path(), 0, plan)]);
+        let (answer, _) = execute::<_, ReadMessages>(read(), &client, 0, None, None);
+        assert_eq!(answer, Ok(Err(expected)));
+    }
+}
+
+#[test]
+fn a_write_with_a_repeated_json_key_in_its_reply_is_observed() {
+    let reply = format!(r#"{{"id":1,{}"#, &comment_at(2).to_string()[1..]);
+    let client = SimGithub::scripted(
+        before_comment().into_iter().chain([
+            Exchange::planned(
+                post_comment(),
+                0,
+                Plan::Answer(WireResponse::new(201, Vec::new(), Ok(reply.into_bytes()))),
+            )
+            .landing_after(0),
+            Exchange::answer(list_comments(), 0, ok(json!([comment_at(3)]))),
+        ]),
+    );
+    let (answer, _) = execute::<_, CommentMessages>(comment(), &client, 0, None, None);
+    assert!(matches!(answer, Ok(WriteAnswer::Done(output)) if output.id == 3));
+    assert_eq!(client.mutations().count(), 1);
+}
+
+#[test]
 fn a_read_reports_transport_failures_before_its_body_arrives() {
     for status in [200, 403, 404, 429] {
         for (reason, expected) in [

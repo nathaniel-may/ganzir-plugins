@@ -121,11 +121,11 @@ fn ok_json(
             reason: format!(
                 "{} ({})",
                 meaning(answer.status),
-                hide(&github_message(&answer.body))
+                hide(&github_message(&answer))
             ),
         });
     }
-    serde_json::from_str(&answer.body).map_err(|error| StartupError::Request {
+    answer.decode_json().map_err(|error| StartupError::Request {
         request: request.clone(),
         status: Some(200),
         reason: format!("the answer did not parse: {}", hide(&error.to_string())),
@@ -335,6 +335,7 @@ mod tests {
             rate_limited: false,
             status,
             body: body.to_string(),
+            repeated_json_key: false,
         })
     }
 
@@ -389,6 +390,35 @@ mod tests {
         assert!(message.contains("401"), "{message}");
         assert!(message.contains("app-id or the private key"), "{message}");
         assert!(app_slug(|_| Err("connection refused".into()), redact_credentials).is_err());
+    }
+
+    #[test]
+    fn a_startup_answer_with_a_repeated_key_cannot_supply_a_slug_or_diagnostic() {
+        for (status, body) in [
+            (200, r#"{"slug":"first","slug":"second"}"#),
+            (
+                401,
+                r#"{"message":"echoed secret","details":[{"token":"secret","token":"decoy"}]}"#,
+            ),
+        ] {
+            let error = app_slug(
+                |_| {
+                    Ok(HttpAnswer {
+                        status,
+                        body: body.into(),
+                        rate_limited: false,
+                        repeated_json_key: false,
+                    })
+                },
+                str::to_owned,
+            )
+            .expect_err("ambiguous answer");
+            assert!(
+                matches!(error, StartupError::Request { status: Some(found), .. } if found == status)
+            );
+            assert!(error.to_string().contains("repeated"));
+            assert!(!format!("{error:?}").contains("secret"));
+        }
     }
 
     #[test]

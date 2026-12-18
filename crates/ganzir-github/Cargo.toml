@@ -12,6 +12,7 @@ categories = ["api-bindings"]
 serde = ["dep:serde", "ganzir/serde"]
 
 [dependencies]
+ganzir-json = { path = "../ganzir-json" }
 ganzir.workspace = true
 ganzir-time.workspace = true
 ganzir-http-client = { path = "../ganzir-http-client" }

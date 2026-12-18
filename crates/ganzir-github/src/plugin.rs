@@ -407,6 +407,14 @@ impl<O: Operation, L: ganzir_http_client::Login + From<Login>> Github<O, L> {
         };
         let answer = HttpAnswer::from_response::<L>(status, headers, body);
         if (200..300).contains(&status) {
+            if answer.repeated_key {
+                if mutation {
+                    self.observe(pending, out);
+                } else {
+                    self.failed(pending, Failure::RepeatedJsonKey, out);
+                }
+                return;
+            }
             let step = pending.operation.advance(&mut pending.state, &answer);
             self.step(pending, step, purpose, out);
             return;

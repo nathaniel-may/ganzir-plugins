@@ -134,6 +134,8 @@ Errors can go into a log as they are, as far as the application has [said what i
 
 A rule changes what is printed, and never what is true. An error or a finding holds what the rule can change as a `Hidden` value: it prints what the rule left, and code that acts on it gets the true value. Only the credentials above are missing from the data too.
 
+When an error body contains a repeated JSON key, the diagnostic reports the repeated key without including the key or any of the body’s text.
+
 The library guesses at nothing else. `redact_credentials` is a ready-made rule that the application can add. It replaces the whole text if it finds a credential of a shape GitHub uses: one of its token prefixes (`ghs_`, `ghp_`, `gho_`, `ghu_`, `ghr_`, `github_pat_`), the header or footer of a PEM private key, three dot-separated parts of which the first starts with `eyJ`, or a word of exactly 40 hexadecimal digits. Full stops around a word don't count.
 
 `TokenSource::hide` hides every token still in the cache and then runs the rules, so the application can use it on what its own GitHub client reports. It doesn't recognise a fresh token, which is never cached, or one that has left the cache: the application reported it as rejected or called `forget_tokens`, or it was [too old to reuse](tokens-are-reused.md) when the provider was next asked for a token. `AppAuth::hide` applies the rules alone, since an `AppAuth` keeps no tokens. If signing the JWT fails, the error is one fixed sentence.

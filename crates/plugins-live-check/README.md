@@ -59,3 +59,5 @@ and the printed cleanup details to find leftovers in the scratch repository.
 Paste back the repository and App ID line, every `PASS`, `FAIL` and `SKIP`
 line, and the `Summary` line. A failure yields a nonzero exit status. All token
 checks must pass before redeployment.
+
+The direct REST reads reject a response with a repeated JSON object key, including in nested fields.

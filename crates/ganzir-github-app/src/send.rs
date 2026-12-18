@@ -67,7 +67,8 @@ impl Api {
     ///
     /// # Errors
     ///
-    /// A one-line reason when there is no whole answer. It can name `path`.
+    /// Returns a one-line reason if the exchange has no readable answer.
+    /// The reason can name `path`.
     pub(crate) async fn send(
         &self,
         jwt: Jwt,
@@ -114,9 +115,26 @@ fn answer(response: &Response<TheApp>, jwt: &Jwt, what: String) -> Result<HttpAn
             ..
         } => match std::str::from_utf8(body) {
             Ok(body) => {
+                let repeated_json_key = matches!(
+                    ganzir_json::decode(body.as_bytes()),
+                    Err(ganzir_json::DecodeError::RepeatedKey)
+                );
+                let jwt = jwt.expose();
+                let mut body = body.replace(jwt, HIDDEN);
+                // A JSON reader can recover a JWT from a Unicode escape.
+                if !repeated_json_key
+                    && body.contains(r"\u")
+                    && let Ok(value) = ganzir_json::decode(body.as_bytes())
+                {
+                    let decoded = value.to_string();
+                    if decoded.contains(jwt) {
+                        body = decoded.replace(jwt, HIDDEN);
+                    }
+                }
                 return Ok(HttpAnswer {
                     status: *status,
-                    body: body.replace(jwt.expose(), HIDDEN),
+                    body,
+                    repeated_json_key,
                     rate_limited: rate_limited(headers),
                 });
             }
@@ -166,6 +184,7 @@ mod tests {
     use ganzir_http_client::WireRequest;
     use ganzir_http_client_tokio::{Body, Dispatch, Incoming, Reqwest, SendError};
     use serde_json::json;
+
     use tokio::time::Instant;
 
     use super::*;

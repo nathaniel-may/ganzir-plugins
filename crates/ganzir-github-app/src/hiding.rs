@@ -6,6 +6,8 @@ use std::ops::Deref;
 
 use serde_json::Value;
 
+use crate::provider::HttpAnswer;
+
 /// What replaces a credential, or a text that held one.
 pub(crate) const HIDDEN: &str = "<redacted>";
 
@@ -110,13 +112,17 @@ impl<T: Ord> Ord for Hidden<T> {
     }
 }
 
-/// GitHub's diagnostic in an error `body`, and nothing else of that body. A
+/// GitHub's diagnostic in an error answer, and nothing else of its body. A
 /// token the body holds is replaced in it.
 // Error bodies can include credential fields as well as diagnostics.
 // design-basis:ganzir-github-app/credentials-stay-out-of-output
-pub(crate) fn github_message(body: &str) -> String {
-    let Ok(answer) = serde_json::from_str::<Value>(body) else {
-        return "no readable error message".into();
+pub(crate) fn github_message(answer: &HttpAnswer) -> String {
+    let answer = match answer.decode_json() {
+        Ok(answer) => answer,
+        Err(ganzir_json::DecodeError::RepeatedKey) => {
+            return "error body contains a repeated JSON object key".into();
+        }
+        Err(ganzir_json::DecodeError::Invalid(_)) => return "no readable error message".into(),
     };
     let Some(message) = answer.get("message").and_then(Value::as_str) else {
         return "no readable error message".into();
@@ -158,7 +164,14 @@ mod tests {
 
     #[test]
     fn non_message_error_bodies_and_token_fields_are_never_quoted() {
-        let message = github_message;
+        let message = |body: &str| {
+            github_message(&HttpAnswer {
+                status: 400,
+                body: body.into(),
+                rate_limited: false,
+                repeated_json_key: false,
+            })
+        };
         assert_eq!(
             message(r#"{"details":{"token":"secret"}}"#),
             "no readable error message"

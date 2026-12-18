@@ -13,6 +13,18 @@ use super::*;
 
 #[test]
 fn selected_token_check_runs_the_command_against_a_stub() {
+    token_check_with_metadata(r#"{"full_name":"octo/scratchpad","private":true}"#, false);
+}
+
+#[test]
+fn a_repeated_key_in_fixture_metadata_fails_the_live_check() {
+    token_check_with_metadata(
+        r#"{"full_name":"octo/scratchpad","private":false,"private":true}"#,
+        true,
+    );
+}
+
+fn token_check_with_metadata(metadata: &'static str, repeated: bool) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let api = format!("http://{}", listener.local_addr().unwrap());
     let stub = thread::spawn(move || {
@@ -26,21 +38,22 @@ fn selected_token_check_runs_the_command_against_a_stub() {
             (
                 "GET /repos/octo/scratchpad/installation",
                 200,
-                json!({"id": 91, "account": {"login": "octo"}}),
+                json!({"id": 91, "account": {"login": "octo"}}).to_string(),
             ),
             (
                 "POST /app/installations/91/access_tokens",
                 201,
-                grant.clone(),
+                grant.to_string(),
             ),
+            ("GET /repos/octo/scratchpad", 200, metadata.to_owned()),
             (
-                "GET /repos/octo/scratchpad",
-                200,
-                json!({"full_name": "octo/scratchpad", "private": true}),
+                "POST /app/installations/91/access_tokens",
+                201,
+                grant.to_string(),
             ),
-            ("POST /app/installations/91/access_tokens", 201, grant),
         ];
-        for (request, status, body) in script {
+        let exchanges = if repeated { 3 } else { script.len() };
+        for (request, status, body) in script.into_iter().take(exchanges) {
             let (socket, _) = listener.accept().unwrap();
             socket
                 .set_read_timeout(Some(Duration::from_secs(5)))
@@ -79,7 +92,6 @@ fn selected_token_check_runs_the_command_against_a_stub() {
                     json!({"repositories": ["scratchpad"], "permissions": {"metadata": "read"}})
                 );
             }
-            let body = body.to_string();
             write!(socket.get_mut(), "HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
         }
     });
@@ -99,8 +111,17 @@ fn selected_token_check_runs_the_command_against_a_stub() {
     ])
     .unwrap();
     let mut report = Report::default();
-    run(args, &mut report, &api).unwrap();
-    assert_eq!(report.counts, [1, 0, 0]);
-    assert_eq!(report.seen, BTreeSet::from(["token-app-metadata".into()]));
+    let outcome = run(args, &mut report, &api);
+    if repeated {
+        assert_eq!(
+            outcome.unwrap_err(),
+            "GitHub's answer contains a repeated JSON object key"
+        );
+        assert_eq!(report.counts, [0, 0, 0]);
+    } else {
+        outcome.unwrap();
+        assert_eq!(report.counts, [1, 0, 0]);
+        assert_eq!(report.seen, BTreeSet::from(["token-app-metadata".into()]));
+    }
     stub.join().unwrap();
 }
