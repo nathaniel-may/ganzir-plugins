@@ -16,7 +16,7 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
         for (path, status, body) in [
             ("GET /app", 200, r#"{"slug":"first","slug":"second"}"#),
             ("GET /app", 200, "equal JWT keys"),
-            ("GET /app", 200, "distinct JWT key"),
+            ("GET /app", 200, "JWT key and placeholder"),
             (
                 "POST /app/installations/7/access_tokens",
                 201,
@@ -58,11 +58,9 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
                     let escaped = jwt.strip_prefix('e').unwrap();
                     format!(r#"{{"slug":"valid","{jwt}":1,"\u0065{escaped}":2}}"#)
                 }
-                "distinct JWT key" => {
+                "JWT key and placeholder" => {
                     let jwt = jwt.unwrap();
-                    format!(
-                        r#"{{"slug":"valid","{jwt}":1,"\u003credacted>":2,"<redacted:0>":3,"\u000{jwt}":4}}"#
-                    )
+                    format!(r#"{{"slug":"valid","{jwt}":1,"\u003credacted>":2}}"#)
                 }
                 body => body.to_owned(),
             };
@@ -84,17 +82,21 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
     let error = app_slug(|_| startup, |text| auth.hide(text)).unwrap_err();
     assert!(error.to_string().contains("repeated"));
 
-    let startup = auth.get("/app").await;
-    let error = app_slug(|_| startup, |text| auth.hide(text)).unwrap_err();
+    let startup = auth.get("/app").await.unwrap();
+    assert!(startup.repeated_json_key);
+    let hidden = ganzir_json::decode(startup.body.as_bytes()).unwrap();
+    assert_eq!(hidden["<redacted>"], 1);
+    assert!(!format!("{startup:?}").contains("eyJ"));
+    let error = app_slug(|_| Ok(startup), |text| auth.hide(text)).unwrap_err();
     assert!(error.to_string().contains("repeated object key"));
-    assert!(!format!("{error:?}").contains("eyJ"));
+    assert!(!format!("{error} {error:?}").contains("eyJ"));
 
     let startup = auth.get("/app").await.unwrap();
+    assert!(!startup.repeated_json_key);
     assert!(!startup.body.contains("eyJ"));
-    assert_eq!(
-        app_slug(|_| Ok(startup), |text| auth.hide(text)).unwrap(),
-        "valid"
-    );
+    let error = app_slug(|_| Ok(startup), |text| auth.hide(text)).unwrap_err();
+    assert!(error.to_string().contains("repeated object key"));
+    assert!(!format!("{error} {error:?}").contains("eyJ"));
 
     let app = GithubApp::new(
         auth,

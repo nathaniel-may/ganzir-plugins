@@ -134,7 +134,7 @@ Errors can go into a log as they are, as far as the application has [said what i
 
 A rule changes what is printed, and never what is true. An error or a finding holds what the rule can change as a `Hidden` value: it prints what the rule left, and code that acts on it gets the true value. Only the credentials above are missing from the data too.
 
-When an error body contains a repeated JSON key, the diagnostic reports the repeated key without including the key or any of the body’s text. Hiding an echoed JWT preserves equality between JSON keys, including when one spelling uses Unicode escapes. If a key already uses the usual placeholder, the hiding rule chooses a different one for the JWT in keys.
+When an error body contains a repeated JSON key, the diagnostic reports the repeated key without including the key or any of the body’s text.
 
 The library guesses at nothing else. `redact_credentials` is a ready-made rule that the application can add. It replaces the whole text if it finds a credential of a shape GitHub uses: one of its token prefixes (`ghs_`, `ghp_`, `gho_`, `ghu_`, `ghr_`, `github_pat_`), the header or footer of a PEM private key, three dot-separated parts of which the first starts with `eyJ`, or a word of exactly 40 hexadecimal digits. Full stops around a word don't count.
 

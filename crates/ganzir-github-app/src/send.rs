@@ -10,7 +10,7 @@ use ganzir_http_client::{
 use ganzir_http_client_tokio::{Client, LoginError, Logins, OnRejected, Task, exchange};
 use serde_json::Value;
 
-use crate::hiding::hide_jwt_in_body;
+use crate::hiding::HIDDEN;
 use crate::http::{REQUEST_TIMEOUT, timed_out};
 use crate::key::Jwt;
 use crate::provider::HttpAnswer;
@@ -115,9 +115,14 @@ fn answer(response: &Response<TheApp>, jwt: &Jwt, what: String) -> Result<HttpAn
             ..
         } => match std::str::from_utf8(body) {
             Ok(body) => {
+                let repeated_json_key = matches!(
+                    ganzir_json::decode(body.as_bytes()),
+                    Err(ganzir_json::DecodeError::RepeatedKey)
+                );
                 return Ok(HttpAnswer {
                     status: *status,
-                    body: hide_jwt_in_body(body, jwt.expose()),
+                    body: body.replace(jwt.expose(), HIDDEN),
+                    repeated_json_key,
                     rate_limited: rate_limited(headers),
                 });
             }

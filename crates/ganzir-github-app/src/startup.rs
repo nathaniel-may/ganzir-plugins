@@ -121,11 +121,11 @@ fn ok_json(
             reason: format!(
                 "{} ({})",
                 meaning(answer.status),
-                hide(&github_message(&answer.body))
+                hide(&github_message(&answer))
             ),
         });
     }
-    ganzir_json::decode(answer.body.as_bytes()).map_err(|error| StartupError::Request {
+    answer.decode_json().map_err(|error| StartupError::Request {
         request: request.clone(),
         status: Some(200),
         reason: format!("the answer did not parse: {}", hide(&error.to_string())),
@@ -335,6 +335,7 @@ mod tests {
             rate_limited: false,
             status,
             body: body.to_string(),
+            repeated_json_key: false,
         })
     }
 
@@ -406,6 +407,7 @@ mod tests {
                         status,
                         body: body.into(),
                         rate_limited: false,
+                        repeated_json_key: false,
                     })
                 },
                 str::to_owned,

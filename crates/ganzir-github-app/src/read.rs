@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::hiding::{HIDDEN, Hidden};
+use crate::provider::HttpAnswer;
 use crate::{InstallationToken, MintError};
 
 /// Explains why a fresh installation token could not be returned.
@@ -115,14 +116,19 @@ struct RepoJson {
     full_name: String,
 }
 
-/// The token in a mint's answer, if its grant is exactly what was asked for.
+/// Returns the token when GitHub granted exactly the requested access.
+///
+/// # Errors
+///
+/// Returns an unreadable-answer error for invalid JSON, repeated keys, or an
+/// unreadable grant. Returns the differences when the grant changes the scope.
 // design-basis:ganzir-github-app/fresh-tokens-are-checked, design-basis:ganzir-github-app/operations-declare-their-access
 pub(crate) fn checked_grant(
-    body: &str,
+    answer: &HttpAnswer,
     repos: &[Repository],
     permissions: Permissions,
 ) -> Result<InstallationToken, GrantError> {
-    let value = ganzir_json::decode(body.as_bytes()).map_err(|error| {
+    let value = answer.decode_json().map_err(|error| {
         GrantError::Unreadable(match error {
             ganzir_json::DecodeError::RepeatedKey => "contains a repeated JSON object key",
             ganzir_json::DecodeError::Invalid(_) => "did not parse",
