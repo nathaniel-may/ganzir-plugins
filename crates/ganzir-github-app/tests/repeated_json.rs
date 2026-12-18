@@ -2,7 +2,7 @@
 
 use ganzir_github_app::startup::app_slug;
 use ganzir_github_app::{
-    AppAuth, AppKey, GithubApp, Installation, Permissions, Repository, system_clock,
+    AppAuth, AppKey, FreshMintError, GithubApp, Installation, Permissions, Repository, system_clock,
 };
 use ganzir_http_client_tokio::Reqwest;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -28,6 +28,11 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
                 "POST /app/installations/7/access_tokens",
                 500,
                 r#"{"message":"first","message":"second"}"#,
+            ),
+            (
+                "POST /app/installations/7/access_tokens",
+                201,
+                "escaped JWT in grant",
             ),
         ] {
             let (stream, _) = listener.accept().await.unwrap();
@@ -61,6 +66,15 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
                 "JWT key and placeholder" => {
                     let jwt = jwt.unwrap();
                     format!(r#"{{"slug":"valid","{jwt}":1,"\u003credacted>":2}}"#)
+                }
+                "escaped JWT in grant" => {
+                    let jwt = jwt.unwrap();
+                    let escaped = jwt.strip_prefix('e').unwrap();
+                    format!(
+                        r#"{{"token":"test-token","expires_at":"2099-01-01T00:00:00Z",
+                            "permissions":{{"metadata":"read","\u0065{escaped}":"read"}},
+                            "repositories":[{{"full_name":"octo/widgets"}}],"detail":"{jwt}"}}"#
+                    )
                 }
                 body => body.to_owned(),
             };
@@ -120,5 +134,12 @@ async fn startup_grants_and_error_diagnostics_reject_repeated_keys() {
         );
         assert!(!format!("{error:?}").contains("test-token"));
     }
+    let error = app
+        .mint_fresh(std::slice::from_ref(&repo), Permissions::METADATA)
+        .await
+        .unwrap_err();
+    assert!(matches!(error, FreshMintError::GrantMismatch(_)));
+    assert!(error.to_string().contains("<redacted>"));
+    assert!(!format!("{error} {error:?}").contains("eyJ"));
     server.await.unwrap();
 }
